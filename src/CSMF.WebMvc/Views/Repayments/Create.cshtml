@@ -1,115 +1,161 @@
-﻿@model RepaymentTransactionCreateViewModel
+@model RepaymentTransactionCreateViewModel
 @{
-    ViewData["Title"] = "Record Repayment";
+    ViewData["Title"] = "Record Settlement";
 }
 
-<div class="container mt-4">
+<div class="max-w-4xl mx-auto space-y-8">
+    <!-- Header -->
+    <div class="flex items-center justify-between">
+        <div>
+            <h1 class="text-3xl font-black text-slate-900 tracking-tight leading-none mb-2">Record Settlement</h1>
+            <p class="text-xs font-black text-emerald-500 uppercase tracking-widest flex items-center">
+                <i class="bi bi-cash-stack mr-2"></i>
+                Apply Inbound Payment to Active Commitment
+            </p>
+        </div>
+        <a asp-controller="LoanApplications" asp-action="Detail" asp-route-id="@Model.LoanApplicationId" 
+           class="h-10 px-4 rounded-xl border border-slate-200 text-slate-400 hover:text-indigo-600 hover:border-indigo-600 transition-all shadow-sm flex items-center gap-2 group bg-white">
+            <i class="bi bi-arrow-left group-hover:-translate-x-1 transition-transform"></i>
+            <span class="text-[10px] font-black uppercase tracking-widest">Abort & Return</span>
+        </a>
+    </div>
+
     <!-- Validation Summary -->
     @if (!ViewData.ModelState.IsValid)
     {
-        <div class="alert alert-danger mb-4">
-            <strong>Please fix the following errors:</strong>
-            <ul>
+        <div class="p-6 bg-rose-50 border border-rose-100 rounded-3xl animate-in fade-in slide-in-from-top-4 duration-500">
+            <div class="flex items-center gap-3 mb-3 text-rose-600">
+                <i class="bi bi-exclamation-octagon-fill text-xl"></i>
+                <h3 class="text-xs font-black uppercase tracking-widest">Protocol Errors Detected</h3>
+            </div>
+            <ul class="space-y-1">
                 @foreach (var error in ViewData.ModelState.Values.SelectMany(v => v.Errors))
                 {
-                    <li>@error.ErrorMessage</li>
+                    <li class="text-[10px] font-bold text-rose-500 uppercase tracking-tight flex items-center">
+                        <span class="h-1 w-1 bg-rose-400 rounded-full mr-2"></span>
+                        @error.ErrorMessage
+                    </li>
                 }
             </ul>
         </div>
     }
 
-<form asp-action="Create" method="post">
+    <form asp-action="Create" method="post" class="space-y-8 pb-12">
+        <input type="hidden" asp-for="LoanApplicationId" />
 
-    <!-- Hidden Fields -->
-    <input type="hidden" asp-for="LoanApplicationId" />
-
-    <!-- Payment Info Card -->
-    <div class="card shadow-sm mb-4">
-        <div class="card-header bg-primary text-white">
-            <h5 class="card-title mb-0">Payment Information</h5>
-        </div>
-        <div class="card-body">
-            <div class="row g-4">
-                <div class="col-md-12">
-                    <label asp-for="RepaymentScheduleId" class="form-label">Installment </label>
-                    <select asp-for="RepaymentScheduleId" class="form-select"
-                            asp-items="@new SelectList(Model.Schdules,nameof(InstallmentDto.Id),nameof(InstallmentDto.Name))">
-                        <option value="">-- Select Installment--</option>
-                    </select>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+            <!-- Transaction Metadata -->
+            <div class="card p-8 bg-white shadow-xl shadow-slate-200/50 border border-slate-100 space-y-8">
+                <div class="flex items-center gap-4">
+                    <div class="h-12 w-12 bg-slate-900 text-white rounded-2xl flex items-center justify-center text-xl shadow-lg shadow-slate-200">
+                        <i class="bi bi-info-circle-fill"></i>
+                    </div>
+                    <div>
+                        <h2 class="text-lg font-black text-slate-900 tracking-tight">Payment Context</h2>
+                        <p class="text-[10px] font-bold text-slate-400 uppercase tracking-widest">Metadata & Chronology</p>
+                    </div>
                 </div>
 
-                <div class="col-md-6">
-                    <label asp-for="PaymentDate" class="form-label"></label>
-                    <input asp-for="PaymentDate" class="form-control" type="date" />
-                    <span asp-validation-for="PaymentDate" class="text-danger d-block mt-1"></span>
-                </div>
+                <div class="space-y-6">
+                    <div class="space-y-2">
+                        <label asp-for="RepaymentScheduleId" class="text-[10px] font-black text-slate-400 uppercase tracking-[0.2em] ml-1">Target Installment</label>
+                        <select asp-for="RepaymentScheduleId" 
+                                asp-items="@new SelectList(Model.Schdules,nameof(InstallmentDto.Id),nameof(InstallmentDto.Name))"
+                                class="w-full px-6 py-4 bg-slate-50 border-none rounded-2xl text-sm font-bold text-slate-700 focus:ring-4 focus:ring-indigo-100/50 transition-all appearance-none cursor-pointer">
+                            <option value="">-- Select Installment --</option>
+                        </select>
+                        <span asp-validation-for="RepaymentScheduleId" class="text-[10px] font-bold text-rose-500 px-2"></span>
+                    </div>
 
-                <div class="col-md-6">
-                    <label asp-for="PaymentMethod" class="form-label"></label>
-                    <select asp-for="PaymentMethod" class="form-select"
-                            asp-items="@(new SelectList(Model.PaymentOptions))">
-                        <option value="">-- Select Method --</option>
-                    </select>
-                    <span asp-validation-for="PaymentMethod" class="text-danger d-block mt-1"></span>
-                </div>
+                    <div class="space-y-2">
+                        <label asp-for="PaymentDate" class="text-[10px] font-black text-slate-400 uppercase tracking-[0.2em] ml-1">Effective Date</label>
+                        <input asp-for="PaymentDate" type="date"
+                               class="w-full px-6 py-4 bg-slate-50 border-none rounded-2xl text-sm font-bold text-slate-700 focus:ring-4 focus:ring-indigo-100/50 transition-all" />
+                        <span asp-validation-for="PaymentDate" class="text-[10px] font-bold text-rose-500 px-2"></span>
+                    </div>
 
-                <div class="col-md-12">
-                    <label asp-for="Notes" class="form-label"></label>
-                    <textarea asp-for="Notes" class="form-control" rows="3" placeholder="Add any notes or remarks here..."></textarea>
-                    <span asp-validation-for="Notes" class="text-danger d-block mt-1"></span>
-                </div>
-
-            </div>
-        </div>
-    </div>
-
-    <!-- Breakdown Card -->
-    <div class="card shadow-sm mb-4">
-        <div class="card-header bg-success text-white">
-            <h5 class="card-title mb-0">Breakdown of Amount Paid</h5>
-        </div>
-        <div class="card-body">
-            <div class="row g-3">
-                <div class="col-md-6">
-                    <label asp-for="PrincipalPaid" class="form-label"></label>
-                    <input asp-for="PrincipalPaid" class="form-control" />
-                    <small class="form-text text-muted">Portion applied to principal</small>
-                    <span asp-validation-for="PrincipalPaid" class="text-danger d-block mt-1"></span>
-                </div>
-
-                <div class="col-md-6">
-                    <label asp-for="InterestPaid" class="form-label"></label>
-                    <input asp-for="InterestPaid" class="form-control" />
-                    <small class="form-text text-muted">Portion applied to interest</small>
-                    <span asp-validation-for="InterestPaid" class="text-danger d-block mt-1"></span>
-                </div>
-
-                <div class="col-md-6">
-                    <label asp-for="FeePaid" class="form-label"></label>
-                    <input asp-for="FeePaid" class="form-control" />
-                    <small class="form-text text-muted">Portion applied to fees</small>
-                    <span asp-validation-for="FeePaid" class="text-danger d-block mt-1"></span>
-                </div>
-
-                <div class="col-md-6">
-                    <label asp-for="PenaltyPaid" class="form-label"></label>
-                    <input asp-for="PenaltyPaid" class="form-control" />
-                    <small class="form-text text-muted">Portion applied to penalty</small>
-                    <span asp-validation-for="PenaltyPaid" class="text-danger d-block mt-1"></span>
+                    <div class="space-y-2">
+                        <label asp-for="PaymentMethod" class="text-[10px] font-black text-slate-400 uppercase tracking-[0.2em] ml-1">Transfer Mechanism</label>
+                        <select asp-for="PaymentMethod" 
+                                asp-items="@(new SelectList(Model.PaymentOptions))"
+                                class="w-full px-6 py-4 bg-slate-50 border-none rounded-2xl text-sm font-bold text-slate-700 focus:ring-4 focus:ring-indigo-100/50 transition-all appearance-none cursor-pointer">
+                            <option value="">-- Select Method --</option>
+                        </select>
+                        <span asp-validation-for="PaymentMethod" class="text-[10px] font-bold text-rose-500 px-2"></span>
+                    </div>
                 </div>
             </div>
-        </div>
-    </div>
 
-    <!-- Action Buttons -->
-    <div class="d-grid gap-2 d-md-flex justify-content-between mt-4 mb-4">
-        <a asp-controller="LoanApplications" asp-action="Detail" asp-route-id="@Model.LoanApplicationId"
-           class="btn btn-outline-secondary">
-            <i class="bi bi-arrow-left me-2"></i>Back to Loan Application
-        </a>
-        <button type="submit" class="btn btn-success">
-            <i class="bi bi-save me-2"></i>Save Changes
-        </button>
-    </div>
-</form>
+            <!-- Financial Breakdown -->
+            <div class="card p-8 bg-white shadow-xl shadow-slate-200/50 border border-slate-100 space-y-8">
+                <div class="flex items-center gap-4">
+                    <div class="h-12 w-12 bg-emerald-600 text-white rounded-2xl flex items-center justify-center text-xl shadow-lg shadow-emerald-100">
+                        <i class="bi bi-pie-chart-fill"></i>
+                    </div>
+                    <div>
+                        <h2 class="text-lg font-black text-slate-900 tracking-tight">Yield Allocation</h2>
+                        <p class="text-[10px] font-bold text-slate-400 uppercase tracking-widest">Financial Distribution</p>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 gap-6">
+                    <div class="space-y-2">
+                        <label asp-for="PrincipalPaid" class="text-[10px] font-black text-emerald-600 uppercase tracking-[0.2em] ml-1">Principal Offset (MMK)</label>
+                        <input asp-for="PrincipalPaid" placeholder="0.00"
+                               class="w-full px-6 py-4 bg-emerald-50/30 border-none rounded-2xl text-sm font-black text-emerald-700 placeholder-emerald-200 focus:ring-4 focus:ring-emerald-100/50 transition-all tabular-nums" />
+                        <span asp-validation-for="PrincipalPaid" class="text-[10px] font-bold text-rose-500 px-2"></span>
+                    </div>
+
+                    <div class="space-y-2">
+                        <label asp-for="InterestPaid" class="text-[10px] font-black text-indigo-600 uppercase tracking-[0.2em] ml-1">Interest Yield (MMK)</label>
+                        <input asp-for="InterestPaid" placeholder="0.00"
+                               class="w-full px-6 py-4 bg-indigo-50/30 border-none rounded-2xl text-sm font-black text-indigo-700 placeholder-indigo-200 focus:ring-4 focus:ring-indigo-100/50 transition-all tabular-nums" />
+                        <span asp-validation-for="InterestPaid" class="text-[10px] font-bold text-rose-500 px-2"></span>
+                    </div>
+
+                    <div class="grid grid-cols-2 gap-4">
+                        <div class="space-y-2">
+                            <label asp-for="FeePaid" class="text-[10px] font-black text-slate-400 uppercase tracking-[0.2em] ml-1">Fees (MMK)</label>
+                            <input asp-for="FeePaid" placeholder="0.00"
+                                   class="w-full px-6 py-4 bg-slate-50 border-none rounded-2xl text-sm font-bold text-slate-700 placeholder-slate-300 focus:ring-4 focus:ring-indigo-100/50 transition-all tabular-nums" />
+                            <span asp-validation-for="FeePaid" class="text-[10px] font-bold text-rose-500 px-2"></span>
+                        </div>
+                        <div class="space-y-2">
+                            <label asp-for="PenaltyPaid" class="text-[10px] font-black text-rose-500 uppercase tracking-[0.2em] ml-1">Penalty (MMK)</label>
+                            <input asp-for="PenaltyPaid" placeholder="0.00"
+                                   class="w-full px-6 py-4 bg-rose-50/30 border-none rounded-2xl text-sm font-black text-rose-700 placeholder-rose-200 focus:ring-4 focus:ring-rose-100/50 transition-all tabular-nums" />
+                            <span asp-validation-for="PenaltyPaid" class="text-[10px] font-bold text-rose-500 px-2"></span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Notes Section -->
+        <div class="card p-8 bg-white shadow-xl shadow-slate-200/50 border border-slate-100">
+            <div class="space-y-4">
+                <label asp-for="Notes" class="text-[10px] font-black text-slate-400 uppercase tracking-[0.2em] ml-1">Execution Notes & Remarks</label>
+                <textarea asp-for="Notes" rows="3" placeholder="Document any payment anomalies or specific instructions..."
+                          class="w-full px-6 py-4 bg-slate-50 border-none rounded-3xl text-sm font-medium text-slate-700 placeholder-slate-300 focus:ring-4 focus:ring-indigo-100/50 transition-all resize-none"></textarea>
+                <span asp-validation-for="Notes" class="text-[10px] font-bold text-rose-500 px-2"></span>
+            </div>
+        </div>
+
+        <!-- Action Area -->
+        <div class="flex items-center justify-between pt-8 border-t border-slate-100">
+            <a asp-controller="LoanApplications" asp-action="Detail" asp-route-id="@Model.LoanApplicationId" 
+               class="h-14 px-8 rounded-2xl flex items-center gap-3 text-slate-400 font-black text-[11px] uppercase tracking-widest hover:text-slate-600 transition-all">
+                <i class="bi bi-x-lg"></i>
+                <span>Discard Entry</span>
+            </a>
+            <button type="submit" class="h-14 px-12 bg-emerald-600 hover:bg-emerald-700 text-white rounded-2xl font-black text-[11px] uppercase tracking-widest shadow-xl shadow-emerald-100 transition-all hover:-translate-y-1 active:scale-95 flex items-center gap-3">
+                <i class="bi bi-check-circle-fill"></i>
+                <span>Commit Settlement</span>
+            </button>
+        </div>
+    </form>
 </div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

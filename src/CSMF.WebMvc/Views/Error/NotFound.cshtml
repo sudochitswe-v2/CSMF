@@ -1,12 +1,45 @@
-﻿@{
-    ViewData["Title"] = "Page Not Found";
+@{
+    ViewData["Title"] = "Resource Missing";
 }
 
-<div class="container text-center mt-5">
-    <h1 class="display-4 text-danger">404</h1>
-    <h2 class="mb-4">Page Not Found</h2>
-    <p>The page you are looking for might have been removed, had its name changed, or is temporarily unavailable.</p>
-    <a asp-controller="Home" asp-action="Index" class="btn btn-primary">
-        Go to Home
-    </a>
+<div class="min-vh-100 flex items-center justify-center p-6 bg-slate-50">
+    <div class="w-full max-w-md text-center space-y-8 animate-in fade-in zoom-in duration-700">
+        <!-- Not Found Graphic -->
+        <div class="relative inline-flex items-center justify-center p-8 bg-white rounded-[3rem] shadow-2xl shadow-indigo-100/50 border border-slate-100 group">
+            <div class="absolute inset-0 bg-indigo-500/5 rounded-[3rem] blur-2xl animate-pulse"></div>
+            <div class="relative z-10 flex items-baseline">
+                <span class="text-7xl font-black text-slate-900 tracking-tighter">4</span>
+                <div class="h-14 w-14 bg-indigo-600 rounded-2xl flex items-center justify-center mx-1 shadow-lg shadow-indigo-200 rotate-12 transition-transform group-hover:rotate-0 duration-500">
+                    <i class="bi bi-search text-white text-2xl"></i>
+                </div>
+                <span class="text-7xl font-black text-slate-900 tracking-tighter">4</span>
+            </div>
+            <div class="absolute -bottom-2 -right-2 h-10 w-10 bg-slate-900 text-white rounded-2xl flex items-center justify-center shadow-lg border-4 border-white animate-bounce">
+                <i class="bi bi-question-lg font-black"></i>
+            </div>
+        </div>
+
+        <!-- Advisory Content -->
+        <div class="space-y-4">
+            <div class="inline-flex items-center px-4 py-1.5 rounded-full bg-indigo-50 border border-indigo-100">
+                <span class="text-[10px] font-black text-indigo-600 uppercase tracking-widest">Address Resolution Failure</span>
+            </div>
+            <h2 class="text-3xl font-black text-slate-900 tracking-tight leading-tight">Navigational Protocol<br/>Interrupted</h2>
+            <p class="text-sm font-bold text-slate-500 max-w-xs mx-auto leading-relaxed">
+                The requested resource identity could not be located within the platform's synchronized data registry.
+            </p>
+        </div>
+
+        <!-- Tactical Actions -->
+        <div class="pt-6">
+            <a asp-controller="Home" asp-action="Index" 
+               class="h-14 px-10 bg-slate-900 text-white rounded-2xl font-black text-[11px] uppercase tracking-widest shadow-xl shadow-slate-200 transition-all hover:-translate-y-1 active:scale-95 flex items-center justify-center gap-3 mx-auto max-w-[280px]">
+                <i class="bi bi-grid-fill"></i>
+                <span>Return to Central Hub</span>
+            </a>
+            <p class="mt-8 text-[9px] font-black text-slate-400 uppercase tracking-[0.3em] opacity-40">
+                System Registry Code: 404-NOT-FOUND
+            </p>
+        </div>
+    </div>
 </div>

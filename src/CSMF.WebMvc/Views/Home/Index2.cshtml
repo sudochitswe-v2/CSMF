@@ -1,81 +1,153 @@
-﻿@using CSMF.WebMvc.Extensions
+@using CSMF.WebMvc.Extensions
 @model DashboardViewModel
 
 @{
-    ViewData["Title"] = "Dashboard";
+    ViewData["Title"] = "Secondary Intelligence";
 }
 
+<div class="max-w-7xl mx-auto space-y-10 pb-12">
+    <!-- Header -->
+    <div class="flex items-center justify-between">
+        <div>
+            <h1 class="text-3xl font-black text-slate-900 tracking-tight mb-2">Extended Intelligence</h1>
+            <p class="text-xs font-black text-indigo-500 uppercase tracking-widest flex items-center">
+                <i class="bi bi-graph-up-arrow mr-2"></i>
+                Modular Performance Metrics & Forecasts
+            </p>
+        </div>
+    </div>
 
-<div class="row">
-    <div class="col-md-3">
-        <div class="card bg-primary text-white p-3">
-            <h6>Total Loans</h6>
-            <p>@Model.TotalLoans</p>
+    <!-- Metric Grid -->
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8">
+        <!-- Total Assets -->
+        <div class="card p-8 bg-slate-900 text-white shadow-2xl shadow-slate-200 rounded-[2rem] relative overflow-hidden group">
+            <div class="absolute inset-0 bg-gradient-to-br from-indigo-500/20 to-transparent"></div>
+            <div class="relative z-10 flex flex-col justify-between h-full">
+                <div class="flex items-center justify-between mb-8 opacity-60">
+                    <span class="text-[10px] font-black uppercase tracking-widest">Aggregate Assets</span>
+                    <i class="bi bi-bank"></i>
+                </div>
+                <div>
+                    <h3 class="text-3xl font-black tracking-tight mb-1">@Model.TotalLoans</h3>
+                    <p class="text-[10px] font-black text-slate-400 uppercase tracking-widest">Loan Instruments</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Client Identity -->
+        <div class="card p-8 bg-white shadow-xl shadow-slate-200/50 rounded-[2rem] border border-slate-100 relative group overflow-hidden">
+            <div class="absolute inset-0 bg-gradient-to-br from-emerald-500/5 to-transparent opacity-0 group-hover:opacity-100 transition-opacity"></div>
+            <div class="relative z-10">
+                <div class="flex items-center justify-between mb-8">
+                    <span class="text-[10px] font-black text-emerald-600 uppercase tracking-widest">Entity Registry</span>
+                    <i class="bi bi-people-fill text-emerald-500"></i>
+                </div>
+                <h3 class="text-3xl font-black text-slate-900 tracking-tight mb-1">@Model.TotalCustomers</h3>
+                <p class="text-[10px] font-bold text-slate-400 uppercase tracking-widest">Validated Borrowers</p>
+            </div>
+        </div>
+
+        <!-- Principal Exposure -->
+        <div class="card p-8 bg-white shadow-xl shadow-slate-200/50 rounded-[2rem] border border-slate-100 relative group overflow-hidden">
+            <div class="absolute inset-0 bg-gradient-to-br from-amber-500/5 to-transparent opacity-0 group-hover:opacity-100 transition-opacity"></div>
+            <div class="relative z-10">
+                <div class="flex items-center justify-between mb-8">
+                    <span class="text-[10px] font-black text-amber-600 uppercase tracking-widest">Active Exposure</span>
+                    <i class="bi bi-wallet2 text-amber-500"></i>
+                </div>
+                <h3 class="text-3xl font-black text-slate-900 tracking-tight mb-1">@Model.OutstandingPrincipal.ToString("N0")</h3>
+                <p class="text-[10px] font-bold text-slate-400 uppercase tracking-widest">Outstanding Principal</p>
+            </div>
+        </div>
+
+        <!-- Recovery Volume -->
+        <div class="card p-8 bg-white shadow-xl shadow-slate-200/50 rounded-[2rem] border border-slate-100 relative group overflow-hidden">
+            <div class="absolute inset-0 bg-gradient-to-br from-indigo-500/5 to-transparent opacity-0 group-hover:opacity-100 transition-opacity"></div>
+            <div class="relative z-10">
+                <div class="flex items-center justify-between mb-8">
+                    <span class="text-[10px] font-black text-indigo-600 uppercase tracking-widest">Recovery Index</span>
+                    <i class="bi bi-arrow-down-left-circle text-indigo-500"></i>
+                </div>
+                <h3 class="text-3xl font-black text-slate-900 tracking-tight mb-1">@Model.TotalCollected.ToString("N0")</h3>
+                <p class="text-[10px] font-bold text-slate-400 uppercase tracking-widest">Settled Capital</p>
+            </div>
         </div>
     </div>
-    <div class="col-md-3">
-        <div class="card bg-success text-white p-3">
-            <h6>Customers</h6>
-            <p>@Model.TotalCustomers</p>
+
+    <!-- Secondary Insights -->
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+        <div class="card p-8 bg-rose-50 border border-rose-100 rounded-[2rem] flex items-center justify-between group">
+            <div class="flex items-center gap-6">
+                <div class="h-14 w-14 bg-rose-500 text-white rounded-2xl flex items-center justify-center text-xl shadow-lg shadow-rose-200 group-hover:scale-110 transition-transform">
+                    <i class="bi bi-lightning-charge-fill"></i>
+                </div>
+                <div>
+                    <h4 class="text-xs font-black text-rose-900 uppercase tracking-widest mb-1">Critical Blockages</h4>
+                    <p class="text-2xl font-black text-rose-600">@Model.OverdueInstallments</p>
+                </div>
+            </div>
+            <span class="text-[9px] font-black text-rose-400 uppercase tracking-widest">Overdue Protocol</span>
+        </div>
+
+        <div class="card p-8 bg-slate-50 border border-slate-200 rounded-[2rem] flex items-center justify-between group">
+            <div class="flex items-center gap-6">
+                <div class="h-14 w-14 bg-slate-900 text-white rounded-2xl flex items-center justify-center text-xl shadow-lg shadow-slate-200 group-hover:scale-110 transition-transform">
+                    <i class="bi bi-tag-fill"></i>
+                </div>
+                <div>
+                    <h4 class="text-xs font-black text-slate-900 uppercase tracking-widest mb-1">Ancillary Yield</h4>
+                    <p class="text-2xl font-black text-slate-700">@Model.TotalFeesCollected.ToString("N0")</p>
+                </div>
+            </div>
+            <span class="text-[9px] font-black text-slate-400 uppercase tracking-widest">Validated Fees</span>
         </div>
     </div>
-    <div class="col-md-3">
-        <div class="card bg-warning text-dark p-3">
-            <h6>Outstanding Principal</h6>
-            <p>@Model.OutstandingPrincipal.ToString("N0")</p>
+
+    <!-- Tactical Forecast -->
+    <div class="card bg-white shadow-2xl shadow-slate-200/50 rounded-[2.5rem] border border-slate-100 overflow-hidden">
+        <div class="px-10 py-8 bg-slate-50/50 border-b border-slate-100">
+            <h2 class="text-xs font-black text-slate-500 uppercase tracking-[0.2em]">Repayment Forecast (168h Window)</h2>
         </div>
-    </div>
-    <div class="col-md-3">
-        <div class="card bg-info text-white p-3">
-            <h6>Total Collected</h6>
-            <p>@Model.TotalCollected.ToString("N0")</p>
+
+        <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse">
+                <thead>
+                    <tr class="bg-slate-50/20 border-b border-slate-50">
+                        <th class="px-10 py-5 text-[10px] font-black uppercase tracking-widest text-slate-400">Application UID</th>
+                        <th class="px-10 py-5 text-[10px] font-black uppercase tracking-widest text-slate-400">Inst #</th>
+                        <th class="px-10 py-5 text-[10px] font-black uppercase tracking-widest text-slate-400">Deadline</th>
+                        <th class="px-10 py-5 text-[10px] font-black uppercase tracking-widest text-slate-400 text-right">Exposure</th>
+                        <th class="px-10 py-5 text-[10px] font-black uppercase tracking-widest text-slate-400 text-center">Protocol Status</th>
+                    </tr>
+                </thead>
+                <tbody class="divide-y divide-slate-50">
+                    @foreach (var r in Model.UpcomingRepayments)
+                    {
+                        <tr class="group hover:bg-slate-50/50 transition-all">
+                            <td class="px-10 py-6">
+                                <span class="text-xs font-black text-slate-900 font-mono tracking-tighter">IDX-@r.LoanApplicationId</span>
+                            </td>
+                            <td class="px-10 py-6">
+                                <span class="px-3 py-1 bg-slate-100 rounded-lg text-[10px] font-black text-slate-500 uppercase tracking-widest">@r.InstallmentNumber</span>
+                            </td>
+                            <td class="px-10 py-6">
+                                <span class="text-xs font-bold text-slate-600 tabular-nums">@r.DueDate.ToShortDateString()</span>
+                            </td>
+                            <td class="px-10 py-6 text-right">
+                                <span class="text-sm font-black text-slate-900 tabular-nums">@r.TotalAmount.ToString("N0")</span>
+                            </td>
+                            <td class="px-10 py-6 text-center">
+                                @{
+                                    var statusColor = r.Status.ToLower().Contains("overdue") ? "rose" : "amber";
+                                }
+                                <span class="inline-flex items-center px-4 py-1.5 rounded-full text-[9px] font-black uppercase tracking-widest bg-@statusColor-50 text-@statusColor-600 border border-@statusColor-100">
+                                    @r.Status
+                                </span>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
         </div>
     </div>
 </div>
-
-<hr />
-
-<div class="row mt-3">
-    <div class="col-md-6">
-        <div class="card bg-danger text-white p-3">
-            <h6>Overdue Installments</h6>
-            <p>@Model.OverdueInstallments</p>
-        </div>
-    </div>
-    <div class="col-md-6">
-        <div class="card bg-secondary text-white p-3">
-            <h6>Fees Collected</h6>
-            <p>@Model.TotalFeesCollected.ToString("N0")</p>
-        </div>
-    </div>
-</div>
-
-<hr />
-
-<h4> Upcoming Repayments (Next 7 Days)</h4>
-<table class="table table-bordered table-striped">
-    <thead>
-        <tr>
-            <th>Loan ID</th>
-            <th>Installment</th>
-            <th>Due Date</th>
-            <th>Total Amount</th>
-            <th>Status</th>
-        </tr>
-    </thead>
-    <tbody>
-        @foreach (var r in Model.UpcomingRepayments)
-        {
-            <tr>
-                <td>@r.LoanApplicationId</td>
-                <td>@r.InstallmentNumber</td>
-                <td>@r.DueDate.ToShortDateString()</td>
-                <td>@r.TotalAmount.ToString("N0")</td>
-
-                <td>
-                    <span class="badge @r.Status.ToPaymentStatusBootstrapClass()">@r.Status</span>
-                </td>
-            </tr>
-        }
-    </tbody>
-</table>

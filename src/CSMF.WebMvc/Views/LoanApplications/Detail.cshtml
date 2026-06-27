@@ -1,308 +1,401 @@
-﻿@model LoanApplicationDeatilViewModel
+@model LoanApplicationDeatilViewModel
 @using CSMF.WebMvc.Extensions;
 @{
     ViewData["Title"] = $"Loan Application #{Model.Id}";
 }
 
-<div class="container mt-4">
-    <!-- Back Button -->
-    <div class="mb-4">
-        <a asp-action="Index" class="btn btn-outline-secondary btn-sm">
-            <i class="bi bi-arrow-left me-2"></i>Back to List
-        </a>
+<div class="max-w-7xl mx-auto space-y-8" x-data="{ tab: 'overview' }">
+    <!-- Breadcrumbs & Navigation -->
+    <div class="flex items-center justify-between">
+        <nav class="flex" aria-label="Breadcrumb">
+            <ol class="inline-flex items-center space-x-1 md:space-x-3 text-[10px] font-black uppercase tracking-widest list-none p-0 m-0">
+                <li class="inline-flex items-center">
+                    <a asp-action="Index" class="text-slate-400 hover:text-indigo-600 transition-colors">Portfolio</a>
+                </li>
+                <li>
+                    <div class="flex items-center">
+                        <i class="bi bi-chevron-right text-slate-300 mx-2"></i>
+                        <span class="text-slate-900">Commitment #@Model.Id</span>
+                    </div>
+                </li>
+            </ol>
+        </nav>
+        
+        <div class="flex items-center gap-2">
+            @if (Model.Status.Equals(nameof(DefinedLoanApplicationStatus.Active)))
+            {
+                <a asp-controller="Repayments" asp-action="Create" asp-route-loanApplicationId="@Model.Id" 
+                   class="btn-primary px-6 shadow-lg shadow-emerald-100 bg-emerald-600 hover:bg-emerald-700 border-none transition-all">
+                    <i class="bi bi-cash-stack mr-2"></i> Collect Repayment
+                </a>
+            }
+            <a href="#" class="h-10 w-10 flex items-center justify-center rounded-xl bg-white border border-slate-200 text-slate-400 hover:text-indigo-600 hover:border-indigo-600 transition-all shadow-sm">
+                <i class="bi bi-pencil-square"></i>
+            </a>
+        </div>
     </div>
 
-    <!-- Tab Navigation -->
-    <ul class="nav nav-tabs" id="loanAppTabs" role="tablist">
-        <li class="nav-item" role="presentation">
-            <button class="nav-link active" id="detail-tab" data-bs-toggle="tab" data-bs-target="#detail"
-                    type="button" role="tab" aria-controls="detail" aria-selected="true">
-                <i class="bi bi-card-text me-1"></i>Detail
-            </button>
-        </li>
-        <li class="nav-item" role="presentation">
-            <button class="nav-link" id="fees-tab" data-bs-toggle="tab" data-bs-target="#fees"
-                    type="button" role="tab" aria-controls="fees" aria-selected="false">
-                <i class="bi bi-currency-dollar me-1"></i>Fees & Penalties
-            </button>
-        </li>
-        <li class="nav-item" role="presentation">
-            <button class="nav-link" id="schedules-tab" data-bs-toggle="tab" data-bs-target="#schedules"
-                    type="button" role="tab" aria-controls="schedules" aria-selected="false">
-                <i class="bi bi-calendar-check me-1"></i>Schedules
-            </button>
-        </li>
-        <li class="nav-item" role="presentation">
-            <button class="nav-link" id="repayments-tab" data-bs-toggle="tab" data-bs-target="#repayments"
-                    type="button" role="tab" aria-controls="repayments" aria-selected="false">
-                <i class="bi bi-wallet me-1"></i>Repayments
-            </button>
-        </li>
-        <li class="nav-item" role="presentation">
-            <button class="nav-link" id="customer-tab" data-bs-toggle="tab" data-bs-target="#customer"
-                    type="button" role="tab" aria-controls="customer" aria-selected="true">
-                <i class="bi bi-person me-2"></i>Customer Info
-            </button>
-        </li>
-    </ul>
-
-    <!-- Tab Content -->
-    <div class="tab-content shadow-sm p-4 bg-white border rounded-bottom" id="loanAppTabsContent">
-
-        <!-- Tab 1: Basic Info -->
-        <div class="tab-pane fade show active" id="detail" role="tabpanel" aria-labelledby="detail-tab">
-            <div class="card mb-4">
-                <div class="card-header bg-primary text-white">
-                    <h5 class="card-title mb-0">Basic Information</h5>
+    <!-- Hero Header -->
+    <div class="card p-8 bg-slate-900 text-white relative overflow-hidden group">
+        <div class="absolute -right-10 -top-10 h-64 w-64 bg-indigo-500 rounded-full opacity-10 group-hover:scale-110 transition-transform duration-1000"></div>
+        <div class="relative z-10 flex flex-col md:flex-row justify-between items-start md:items-center gap-8">
+            <div class="space-y-4">
+                <div class="flex items-center gap-3">
+                    @{
+                        var statusStyles = Model.Status switch
+                        {
+                            nameof(DefinedLoanApplicationStatus.Requested) => "bg-blue-500/20 text-blue-300 border-blue-500/30",
+                            nameof(DefinedLoanApplicationStatus.Active) => "bg-emerald-500/20 text-emerald-300 border-emerald-500/30",
+                            nameof(DefinedLoanApplicationStatus.Denied) => "bg-rose-500/20 text-rose-300 border-rose-500/30",
+                            nameof(DefinedLoanApplicationStatus.Defaulted) => "bg-amber-500/20 text-amber-300 border-amber-500/30",
+                            _ => "bg-slate-500/20 text-slate-300 border-slate-500/30"
+                        };
+                    }
+                    <span class="px-3 py-1 rounded-full text-[10px] font-black uppercase tracking-widest border @statusStyles">@Model.Status</span>
+                    <span class="text-[10px] font-black text-indigo-300 uppercase tracking-widest">Digital Asset ID: @Model.Id</span>
                 </div>
-                <div class="card-body">
-                    <div class="container">
-                        <!-- Processing Indicator -->
-                        <div class="d-flex justify-content-between align-items-center mb-4">
+                <div>
+                    <h2 class="text-3xl font-black tracking-tight leading-none mb-2">@Model.LoanProduct.ProductTitle</h2>
+                    <p class="text-indigo-200/60 font-medium text-sm flex items-center">
+                        <i class="bi bi-person-circle mr-2"></i> Customer: @Model.Customer.FirstName @Model.Customer.LastName
+                    </p>
+                </div>
+            </div>
 
-                            @{
-                                var loanStatusBg = Model.Status.ToLoanStatusBootstrapClass();
-                            }
+            <div class="grid grid-cols-2 md:grid-cols-4 gap-x-12 gap-y-4 border-l border-white/10 pl-0 md:pl-8">
+                <div>
+                    <p class="text-[10px] font-black text-indigo-300 uppercase tracking-widest mb-1">Principal</p>
+                    <div class="flex items-baseline gap-1">
+                        <span class="text-xl font-black tabular-nums">@Model.PrincipalAmount.ToString("N0")</span>
+                        <span class="text-[8px] font-bold text-indigo-400 uppercase">MMK</span>
+                    </div>
+                </div>
+                <div>
+                    <p class="text-[10px] font-black text-indigo-300 uppercase tracking-widest mb-1">Interest Rate</p>
+                    <div class="flex items-baseline gap-1">
+                        <span class="text-xl font-black tabular-nums">@Model.InterestRate%</span>
+                        <span class="text-[8px] font-bold text-indigo-400 uppercase">@Model.InterestCycle</span>
+                    </div>
+                </div>
+                <div>
+                    <p class="text-[10px] font-black text-indigo-300 uppercase tracking-widest mb-1">Duration</p>
+                    <div class="flex items-baseline gap-1">
+                        <span class="text-xl font-black tabular-nums whitespace-nowrap">@Model.DurationPeriod</span>
+                    </div>
+                </div>
+                <div>
+                    <p class="text-[10px] font-black text-indigo-300 uppercase tracking-widest mb-1">Released On</p>
+                    <div class="flex items-baseline gap-1">
+                        <span class="text-lg font-black tracking-tighter tabular-nums">@Model.ReleaseDate.ToString("MMM dd, yy")</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
 
+    <!-- Main Content Area -->
+    <div class="grid grid-cols-1 lg:grid-cols-4 gap-8">
+        <!-- Sidebar Navigation -->
+        <div class="lg:col-span-1">
+            <div class="sticky top-8 space-y-2">
+                <button @@click="tab = 'overview'" :class="tab === 'overview' ? 'bg-indigo-600 text-white shadow-lg shadow-indigo-100' : 'bg-white text-slate-500 hover:bg-slate-50 border border-slate-100'" 
+                        class="w-full flex items-center justify-between p-4 rounded-2xl transition-all group">
+                    <div class="flex items-center gap-3">
+                        <i class="bi bi-grid-fill" :class="tab === 'overview' ? 'text-white' : 'text-slate-400 group-hover:text-indigo-500'"></i>
+                        <span class="text-[10px] font-black uppercase tracking-widest">Financial Matrix</span>
+                    </div>
+                    <i class="bi bi-chevron-right text-[10px]" x-show="tab === 'overview'"></i>
+                </button>
 
-                            <span class="badge @loanStatusBg me-2">@Model.Status</span>
-                            <a href="#" class="btn btn-sm btn-outline-secondary">
-                                <i class="bi bi-pencil-square"></i>
-                            </a>
-                        </div>
+                <button @@click="tab = 'schedule'" :class="tab === 'schedule' ? 'bg-indigo-600 text-white shadow-lg shadow-indigo-100' : 'bg-white text-slate-500 hover:bg-slate-50 border border-slate-100'" 
+                        class="w-full flex items-center justify-between p-4 rounded-2xl transition-all group">
+                    <div class="flex items-center gap-3">
+                        <i class="bi bi-calendar3" :class="tab === 'schedule' ? 'text-white' : 'text-slate-400 group-hover:text-indigo-500'"></i>
+                        <span class="text-[10px] font-black uppercase tracking-widest">Repayment Roadmap</span>
+                    </div>
+                    <span class="bg-indigo-500 text-[8px] px-1.5 py-0.5 rounded-full text-white font-bold" x-show="tab !== 'schedule'">@Model.RepaymentSchedules?.Count()</span>
+                </button>
 
-                        <!-- Two-Column Layout -->
-                        <div class="row g-3">
-                            <div class="col-md-6">
-                                <h5 class="card-title mb-3">Loan Information</h5>
-                                <dl class="row">
-                                    <dt class="col-sm-5">Loan Number</dt>
-                                    <dd class="col-sm-7">@Model.Id</dd>
+                <button @@click="tab = 'history'" :class="tab === 'history' ? 'bg-indigo-600 text-white shadow-lg shadow-indigo-100' : 'bg-white text-slate-500 hover:bg-slate-50 border border-slate-100'" 
+                        class="w-full flex items-center justify-between p-4 rounded-2xl transition-all group">
+                    <div class="flex items-center gap-3">
+                        <i class="bi bi-clock-history" :class="tab === 'history' ? 'text-white' : 'text-slate-400 group-hover:text-indigo-500'"></i>
+                        <span class="text-[10px] font-black uppercase tracking-widest">Audit & Payments</span>
+                    </div>
+                </button>
 
-                                    <dt class="col-sm-5">Duration</dt>
-                                    <dd class="col-sm-7"><i class="bi bi-clock me-1"></i>@Model.DurationPeriod</dd>
+                <button @@click="tab = 'fees'" :class="tab === 'fees' ? 'bg-indigo-600 text-white shadow-lg shadow-indigo-100' : 'bg-white text-slate-500 hover:bg-slate-50 border border-slate-100'" 
+                        class="w-full flex items-center justify-between p-4 rounded-2xl transition-all group">
+                    <div class="flex items-center gap-3">
+                        <i class="bi bi-currency-exchange" :class="tab === 'fees' ? 'text-white' : 'text-slate-400 group-hover:text-indigo-500'"></i>
+                        <span class="text-[10px] font-black uppercase tracking-widest">Fees & Liabilities</span>
+                    </div>
+                </button>
 
-                                    <dt class="col-sm-5">Product</dt>
-                                    <dd class="col-sm-7">@Model.LoanProduct.ProductTitle</dd>
-
-                                    <dt class="col-sm-5">Principal Amount</dt>
-                                    <dd class="col-sm-7"><i class="bi bi-currency-dollar me-1"></i>@Model.PrincipalAmount.ToString("N0")</dd>
-
-                                    <dt class="col-sm-5">Interest Rate</dt>
-                                    <dd class="col-sm-7"><i class="bi bi-percent me-1"></i>@Model.InterestRate @Model.InterestCycle</dd>
-
-                                    <dt class="col-sm-5">Interest Method</dt>
-                                    <dd class="col-sm-7">@Model.InterestMethod</dd>
-                                </dl>
+                <div class="p-6 bg-indigo-50/50 rounded-3xl border border-indigo-100/50 mt-8">
+                    <p class="text-[10px] font-black text-indigo-400 uppercase tracking-widest mb-4">Verification Context</p>
+                    <div class="space-y-4">
+                        <div class="flex items-center gap-3">
+                            <div class="h-8 w-8 bg-white border border-indigo-100 rounded-lg flex items-center justify-center text-indigo-600">
+                                <i class="bi bi-shield-check"></i>
                             </div>
-
-                            <div class="col-md-6">
-                                <h5 class="card-title mb-3">Important Dates</h5>
-                                <dl class="row">
-                                    <dt class="col-sm-5">Creation Date</dt>
-                                    <dd class="col-sm-7"><i class="bi bi-calendar-check me-1"></i>@Model.CreatedOn.ToShortDateString()</dd>
-
-                                    <dt class="col-sm-5">Release Date</dt>
-                                    <dd class="col-sm-7"><i class="bi bi-calendar-check me-1"></i>@Model.ReleaseDate.ToShortDateString()</dd>
-                                </dl>
-
-                                <h5 class="card-title mb-3">Repayment Details</h5>
-                                <dl class="row">
-                                    <dt class="col-sm-5">Repayment Cycle</dt>
-                                    <dd class="col-sm-7"><i class="bi bi-arrow-left-right me-1"></i>@Model.RepaymentCycle</dd>
-
-                                    <dt class="col-sm-5">Periodic Repayment</dt>
-                                    <dd class="col-sm-7"><i class="bi bi-currency-dollar me-1"></i>@Model.PeriodicRepaymentAmount.ToString("N0")</dd>
-
-                                    <dt class="col-sm-5">Total Amount Due</dt>
-                                    <dd class="col-sm-7"><i class="bi bi-currency-dollar me-1"></i>@Model.TotalAmountDue.ToString("N0") </dd>
-                                    <dt class="col-sm-5">Total Amount Paid</dt>
-                                    <dd class="col-sm-7"><i class="bi bi-currency-dollar me-1"></i>@Model.TotalAmountPaid.ToString("N0") </dd>
-                                    <dt class="col-sm-5">Unpaid Penalties </dt>
-                                    <dd class="col-sm-7"><i class="bi bi-currency-dollar me-1"></i>@Model.UnpaidPenalties.ToString("N0") </dd>
-                                </dl>
+                            <div class="min-w-0">
+                                <p class="text-[10px] text-slate-400 font-bold uppercase tracking-tighter">Authorized Officer</p>
+                                <p class="text-xs font-black text-slate-700 truncate">Loan Department</p>
+                            </div>
+                        </div>
+                        <div class="flex items-center gap-3">
+                            <div class="h-8 w-8 bg-white border border-indigo-100 rounded-lg flex items-center justify-center text-indigo-600">
+                                <i class="bi bi-clock"></i>
+                            </div>
+                            <div class="min-w-0">
+                                <p class="text-[10px] text-slate-400 font-bold uppercase tracking-tighter">Cycle Frequency</p>
+                                <p class="text-xs font-black text-slate-700 truncate">@Model.RepaymentCycle</p>
                             </div>
                         </div>
                     </div>
-
                 </div>
             </div>
         </div>
 
-        <!-- Tab 2: Fees & Penalties -->
-        <div class="tab-pane fade" id="fees" role="tabpanel" aria-labelledby="fees-tab">
-            <div class="card mb-4">
-                <div class="card-header bg-success text-white">
-                    <h5 class="card-title mb-0">Fees</h5>
+        <!-- Dynamic Content Area -->
+        <div class="lg:col-span-3 space-y-6">
+            <!-- Overview Tab -->
+            <div x-show="tab === 'overview'" class="animate-in fade-in slide-in-from-right-4 duration-500 space-y-8">
+                <!-- Progress Stats -->
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                    <div class="card p-6 border-emerald-100 bg-emerald-50/10 shrink-0">
+                        <p class="text-[10px] font-black text-emerald-600 uppercase tracking-widest mb-1">Settled Balance</p>
+                        <div class="flex items-baseline gap-2 text-emerald-700">
+                            <span class="text-2xl font-black tabular-nums">@Model.TotalAmountPaid.ToString("N0")</span>
+                            <span class="text-[10px] font-bold uppercase">MMK</span>
+                        </div>
+                        <div class="mt-4 w-full bg-slate-100 h-1.5 rounded-full overflow-hidden">
+                            <div class="bg-emerald-500 h-full rounded-full transition-all duration-1000" style="width: @(Model.TotalAmountDue > 0 ? (Model.TotalAmountPaid / Model.TotalAmountDue * 100).ToString("N0") : "0")%"></div>
+                        </div>
+                    </div>
+
+                    <div class="card p-6 border-rose-100 bg-rose-50/10 shrink-0">
+                        <p class="text-[10px] font-black text-rose-600 uppercase tracking-widest mb-1">Exposure Remaining</p>
+                        <div class="flex items-baseline gap-2 text-rose-700">
+                            <span class="text-2xl font-black tabular-nums">@((Model.TotalAmountDue - Model.TotalAmountPaid).ToString("N0"))</span>
+                            <span class="text-[10px] font-bold uppercase">MMK</span>
+                        </div>
+                        <p class="text-[9px] text-rose-400 font-bold mt-2 uppercase tracking-tight italic">Excl. future interest accruals</p>
+                    </div>
+
+                    <div class="card p-6 border-indigo-100 bg-indigo-50/10 shrink-0">
+                        <p class="text-[10px] font-black text-indigo-600 uppercase tracking-widest mb-1">Periodic Commitment</p>
+                        <div class="flex items-baseline gap-2 text-indigo-700">
+                            <span class="text-2xl font-black tabular-nums">@Model.PeriodicRepaymentAmount.ToString("N0")</span>
+                            <span class="text-[10px] font-bold uppercase">MMK</span>
+                        </div>
+                        <p class="text-[9px] text-indigo-400 font-bold mt-2 uppercase tracking-tight">Per @Model.RepaymentCycle cycle</p>
+                    </div>
                 </div>
-                <div class="card-body">
-                    @if (Model.LoanFees?.Any() == true)
-                    {
-                        <table class="table table-hover">
-                            <thead>
-                                <tr>
-                                    <th>Name</th>
-                                    <th>Status</th>
-                                    <th>Total</th>
-                                </tr>
-                            </thead>
-                            <tbody>
-                                @foreach (var fee in Model.LoanFees)
-                                {
-                                    <tr>
-                                        <td>@fee.FeeName</td>
-                                        <td>
-                                            @{
-                                                string bg = fee.Status.ToPaymentStatusBootstrapClass();
-                                            }
-                                            <span class="badge @bg">@fee.Status</span>
-                                        </td>
-                                        <td>@fee.CalculatedAmount.ToString("N0")</td>
-                                    </tr>
-                                }
-                            </tbody>
-                        </table>
-                    }
-                    else
-                    {
-                        <p class="text-muted">No fees applied.</p>
-                    }
+
+                <!-- Detailed Ledger -->
+                <div class="card p-8 bg-white">
+                    <h3 class="text-[10px] font-black text-slate-800 uppercase tracking-widest mb-8 flex items-center">
+                        <span class="h-4 w-1.5 bg-indigo-500 rounded-full mr-2"></span>
+                        Executive Financial Summary
+                    </h3>
+                    
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-x-16 gap-y-8">
+                        <div class="space-y-4">
+                            <div class="flex justify-between items-center py-3 border-b border-slate-100">
+                                <span class="text-[10px] text-slate-500 font-bold uppercase tracking-tight">Commitment ID</span>
+                                <span class="text-sm font-black text-slate-900 font-mono">#@Model.Id</span>
+                            </div>
+                            <div class="flex justify-between items-center py-3 border-b border-slate-100">
+                                <span class="text-[10px] text-slate-500 font-bold uppercase tracking-tight">Contract Product</span>
+                                <span class="text-sm font-bold text-slate-700">@Model.LoanProduct.ProductTitle</span>
+                            </div>
+                            <div class="flex justify-between items-center py-3 border-b border-slate-100">
+                                <span class="text-[10px] text-slate-500 font-bold uppercase tracking-tight">Creation Protocol</span>
+                                <span class="text-sm font-bold text-slate-700">@Model.CreatedOn.ToString("MMM dd, yyyy")</span>
+                            </div>
+                        </div>
+
+                        <div class="space-y-4">
+                            <div class="flex justify-between items-center py-3 border-b border-slate-100">
+                                <span class="text-[10px] text-slate-500 font-bold uppercase tracking-tight">Interest Methodology</span>
+                                <span class="text-sm font-bold text-slate-700">@Model.InterestMethod</span>
+                            </div>
+                            <div class="flex justify-between items-center py-3 border-b border-slate-100 text-rose-600">
+                                <span class="text-[10px] font-bold uppercase tracking-tight">Unpaid Penalties</span>
+                                <span class="text-sm font-black tabular-nums">@Model.UnpaidPenalties.ToString("N0") <span class="text-[8px]">MMK</span></span>
+                            </div>
+                            <div class="flex justify-between items-center py-3 border-b border-slate-100 font-black text-slate-900">
+                                <span class="text-[10px] uppercase tracking-tight">Gross Liability</span>
+                                <span class="text-sm tabular-nums">@Model.TotalAmountDue.ToString("N0") <span class="text-[8px]">MMK</span></span>
+                            </div>
+                        </div>
+                    </div>
                 </div>
             </div>
 
-            <div class="card mb-4">
-                <div class="card-header bg-warning text-dark">
-                    <h5 class="card-title mb-0">Penalty Transactions</h5>
-                </div>
-                <div class="card-body">
-                    @if (Model.PenaltyTransactions?.Any() == true)
-                    {
-                        <table class="table table-hover">
+            <!-- Schedule Tab -->
+            <div x-show="tab === 'schedule'" class="animate-in fade-in slide-in-from-right-4 duration-500">
+                <div class="card overflow-hidden bg-white">
+                    <div class="p-6 bg-slate-50 border-b border-slate-100 flex justify-between items-center">
+                        <h3 class="text-[10px] font-black text-slate-800 uppercase tracking-widest">Repayment Roadmap</h3>
+                        <span class="text-[9px] font-bold text-slate-400 uppercase tracking-widest">@Model.RepaymentSchedules?.Count() Installments Total</span>
+                    </div>
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-left">
                             <thead>
-                                <tr>
-                                    <th>Date</th>
-                                    <th>Type</th>
-                                    <th>Amount</th>
-                                    <th>Description</th>
-                                    <th>Staus</th>
+                                <tr class="text-[9px] font-black text-slate-400 uppercase tracking-widest border-b border-slate-100">
+                                    <th class="px-6 py-4"># Ins</th>
+                                    <th class="px-6 py-4 whitespace-nowrap">Maturity Date</th>
+                                    <th class="px-6 py-4 text-right">Principal</th>
+                                    <th class="px-6 py-4 text-right">Interest</th>
+                                    <th class="px-6 py-4 text-right">Charges</th>
+                                    <th class="px-6 py-4 text-right">Settlement</th>
+                                    <th class="px-6 py-4 text-center">Protocol</th>
                                 </tr>
                             </thead>
-                            <tbody>
-                                @foreach (var penalty in Model.PenaltyTransactions)
-                                {
-                                    <tr>
-                                        <td>@penalty.PenaltyDate.ToShortDateString()</td>
-                                        <td>@penalty.PenaltyType</td>
-                                        <td>@penalty.PenaltyAmount.ToString("N0")</td>
-                                        <td>@penalty.Description</td>
-                                        <td>
-                                            <span class="badge @penalty.Status.ToPaymentStatusBootstrapClass()">
-                                                @penalty.Status
-                                            </span>
-                                        </td>
-                                    </tr>
-                                }
-                            </tbody>
-                        </table>
-                    }
-                    else
-                    {
-                        <p class="text-muted">No penalties applied yet.</p>
-                    }
-                </div>
-            </div>
-        </div>
-
-        <!-- Tab 3: Repayment Schedules -->
-        <div class="tab-pane fade" id="schedules" role="tabpanel" aria-labelledby="schedules-tab">
-            <div class="card mb-4">
-                <div class="card-header bg-info text-white">
-                    <h5 class="card-title mb-0">Repayment Schedule</h5>
-                </div>
-                <div class="card-body">
-                    @if (Model.RepaymentSchedules?.Any() == true)
-                    {
-                        <table class="table table-hover">
-                            <thead>
-                                <tr>
-                                    <th>#</th>
-                                    <th>Due Date</th>
-                                    <th>Principal</th>
-                                    <th>Interest</th>
-                                    <th>Fees</th>
-                                    <th>Total</th>
-                                    <th>Status</th>
-                                </tr>
-                            </thead>
-                            <tbody>
+                            <tbody class="divide-y divide-slate-50">
                                 @foreach (var schedule in Model.RepaymentSchedules.OrderBy(s => s.InstallmentNumber))
                                 {
-                                    <tr>
-                                        <td>@schedule.InstallmentNumber</td>
-                                        <td>@schedule.DueDate.ToShortDateString()</td>
-                                        <td>@schedule.PrincipalAmount.ToString("N0")</td>
-                                        <td>@schedule.InterestAmount.ToString("N0")</td>
-                                        <td>@schedule.FeeAmount.ToString("N0")</td>
-                                        <td>@schedule.TotalAmount.ToString("N0")</td>
-                                        <td>
+                                    <tr class="hover:bg-slate-50/50 transition-colors group">
+                                        <td class="px-6 py-4">
+                                            <span class="text-xs font-black text-slate-900">@schedule.InstallmentNumber.ToString("D2")</span>
+                                        </td>
+                                        <td class="px-6 py-4">
+                                            <div class="text-xs font-bold text-slate-600 whitespace-nowrap">@schedule.DueDate.ToString("MMM dd, yyyy")</div>
+                                        </td>
+                                        <td class="px-6 py-4 text-right text-xs font-medium text-slate-500 tabular-nums">@schedule.PrincipalAmount.ToString("N0")</td>
+                                        <td class="px-6 py-4 text-right text-xs font-medium text-slate-500 tabular-nums">@schedule.InterestAmount.ToString("N0")</td>
+                                        <td class="px-6 py-4 text-right text-xs font-medium text-slate-500 tabular-nums">@schedule.FeeAmount.ToString("N0")</td>
+                                        <td class="px-6 py-4 text-right">
+                                            <span class="text-sm font-black text-slate-900 tabular-nums">@schedule.TotalAmount.ToString("N0")</span>
+                                        </td>
+                                        <td class="px-6 py-4 text-center flex justify-center">
                                             @{
-                                                var schduleBadgeBg = schedule.Status.ToPaymentStatusBootstrapClass();
+                                                var bg = schedule.Status.ToPaymentStatusBootstrapClass() switch {
+                                                    "bg-success" => "bg-emerald-100 text-emerald-700 border-emerald-200",
+                                                    "bg-warning" => "bg-amber-100 text-amber-700 border-amber-200",
+                                                    "bg-danger" => "bg-rose-100 text-rose-700 border-rose-200",
+                                                    _ => "bg-slate-100 text-slate-500 border-slate-200"
+                                                };
                                             }
-                                            <span class="badge @schduleBadgeBg">@schedule.Status</span>
+                                            <span class="inline-flex px-2 py-0.5 rounded text-[9px] font-black uppercase tracking-wider @bg border">@schedule.Status</span>
                                         </td>
                                     </tr>
                                 }
                             </tbody>
                         </table>
-                    }
-                    else
-                    {
-                        <p class="text-muted">No repayment schedules found.</p>
-                    }
+                    </div>
                 </div>
             </div>
-        </div>
 
-        <!-- Tab 4: Repayments -->
-        <div class="tab-pane fade" id="repayments" role="tabpanel" aria-labelledby="repayments-tab">
-            <div class="card mb-4">
-                <div class="card-header bg-success text-white">
-                    <h5 class="card-title mb-0">Repayment Transactions</h5>
-                </div>
-                <div class="card-body">
-                    @if (Model.Status.Equals(nameof(DefinedLoanApplicationStatus.Active)))
-                    {
-                        <div class="d-flex justify-content-end align-items-center mb-4">
-                            @*<span class="badge bg-warning text-dark me-2">@Model.Status</span>*@
-                            <a asp-controller="Repayments" asp-action="Create" asp-route-loanApplicationId="@Model.Id" class="btn btn-sm btn-outline-secondary">
-                                <i class="bi bi-cash-stack"></i> Repayment
-                            </a>
-                        </div>
-                    }
+            <!-- History Tab -->
+            <div x-show="tab === 'history'" class="animate-in fade-in slide-in-from-right-4 duration-500">
+                <div class="card overflow-hidden bg-white">
+                    <div class="p-6 bg-slate-50 border-b border-slate-100">
+                        <h3 class="text-[10px] font-black text-slate-800 uppercase tracking-widest">Audit Ledger: Repayments</h3>
+                    </div>
                     @if (Model.RepaymentTransactions?.Any() == true)
                     {
-                        <table class="table table-hover">
+                        <div class="overflow-x-auto">
+                            <table class="w-full text-left">
+                                <thead>
+                                    <tr class="text-[9px] font-black text-slate-400 uppercase tracking-widest border-b border-slate-100">
+                                        <th class="px-6 py-4">Transaction Date</th>
+                                        <th class="px-6 py-4 text-right">Amount Settled</th>
+                                        <th class="px-6 py-4">Breakdown Analysis</th>
+                                        <th class="px-6 py-4">Mechanism</th>
+                                    </tr>
+                                </thead>
+                                <tbody class="divide-y divide-slate-50">
+                                    @foreach (var transaction in Model.RepaymentTransactions.OrderByDescending(t => t.PaymentDate))
+                                    {
+                                        <tr class="hover:bg-emerald-50/20 transition-colors group">
+                                            <td class="px-6 py-4 text-center">
+                                                <div class="flex items-center gap-3">
+                                                    <div class="h-8 w-8 bg-emerald-50 rounded-lg flex items-center justify-center text-emerald-600 shrink-0">
+                                                        <i class="bi bi-receipt-cutoff"></i>
+                                                    </div>
+                                                    <span class="text-sm font-black text-slate-900 whitespace-nowrap">@transaction.PaymentDate.ToString("MMM dd, yyyy")</span>
+                                                </div>
+                                            </td>
+                                            <td class="px-6 py-4 text-right">
+                                                <span class="text-sm font-black text-emerald-600 tabular-nums">@transaction.AmountPaid.ToString("N0")</span>
+                                            </td>
+                                            <td class="px-6 py-4">
+                                                <div class="flex flex-wrap gap-x-4 gap-y-1">
+                                                    <div class="flex items-center gap-1.5">
+                                                        <span class="text-[8px] font-black text-slate-400 uppercase tracking-tighter w-4">PR:</span>
+                                                        <span class="text-[9px] font-bold text-slate-600 tabular-nums">@transaction.PrincipalPaid.ToString("N0")</span>
+                                                    </div>
+                                                    <div class="flex items-center gap-1.5">
+                                                        <span class="text-[8px] font-black text-slate-400 uppercase tracking-tighter w-4">IN:</span>
+                                                        <span class="text-[9px] font-bold text-slate-600 tabular-nums">@transaction.InterestPaid.ToString("N0")</span>
+                                                    </div>
+                                                    <div class="flex items-center gap-1.5">
+                                                        <span class="text-[8px] font-black text-slate-400 uppercase tracking-tighter w-4">FE:</span>
+                                                        <span class="text-[9px] font-bold text-slate-600 tabular-nums">@transaction.FeePaid.ToString("N0")</span>
+                                                    </div>
+                                                    <div class="flex items-center gap-1.5">
+                                                        <span class="text-[8px] font-black text-slate-400 uppercase tracking-tighter w-4">PE:</span>
+                                                        <span class="text-[9px] font-bold text-slate-600 tabular-nums">@transaction.PenaltyPaid.ToString("N0")</span>
+                                                    </div>
+                                                </div>
+                                            </td>
+                                            <td class="px-6 py-4 whitespace-nowrap">
+                                                <span class="px-2 py-0.5 rounded bg-slate-100 text-slate-500 text-[10px] font-bold uppercase tracking-widest border border-slate-200">@transaction.PaymentMethod</span>
+                                            </td>
+                                        </tr>
+                                    }
+                                </tbody>
+                            </table>
+                        </div>
+                    }
+                    else
+                    {
+                        <div class="p-16 text-center">
+                            <i class="bi bi-inbox text-4xl text-slate-100 mb-4 block"></i>
+                            <p class="text-[10px] text-slate-400 font-black uppercase tracking-widest">No transaction history found</p>
+                        </div>
+                    }
+                </div>
+            </div>
+
+            <!-- Fees Tab -->
+            <div x-show="tab === 'fees'" class="animate-in fade-in slide-in-from-right-4 duration-500 space-y-8">
+                <!-- Fees Section -->
+                <div class="card overflow-hidden bg-white">
+                    <div class="p-6 bg-slate-50 border-b border-slate-100">
+                        <h3 class="text-[10px] font-black text-slate-800 uppercase tracking-widest">Administrative Fee Matrix</h3>
+                    </div>
+                    @if (Model.LoanFees?.Any() == true)
+                    {
+                        <table class="w-full text-left">
                             <thead>
-                                <tr>
-                                    <th>Date</th>
-                                    <th>Paid</th>
-                                    <th>Breakdown</th>
-                                    <th>Payment Method</th>
+                                <tr class="text-[9px] font-black text-slate-400 uppercase tracking-widest border-b border-slate-100">
+                                    <th class="px-6 py-4">Description</th>
+                                    <th class="px-6 py-4">Compliance Status</th>
+                                    <th class="px-6 py-4 text-right">Settled Amount</th>
                                 </tr>
                             </thead>
-                            <tbody>
-                                @foreach (var transaction in Model.RepaymentTransactions.OrderByDescending(t => t.PaymentDate))
+                            <tbody class="divide-y divide-slate-50">
+                                @foreach (var fee in Model.LoanFees)
                                 {
-                                    <tr>
-                                        <td>@transaction.PaymentDate.ToShortDateString()</td>
-                                        <td>@transaction.AmountPaid.ToString("N0")</td>
-                                        <td>
-                                            <small class="d-block text-muted">P: @transaction.PrincipalPaid.ToString("N0")</small>
-                                            <small class="d-block text-muted">I: @transaction.InterestPaid.ToString("N0")</small>
-                                            <small class="d-block text-muted">F: @transaction.FeePaid.ToString("N0")</small>
-                                            <small class="d-block text-muted">Penalty: @transaction.PenaltyPaid.ToString("N0")</small>
+                                    <tr class="hover:bg-slate-50/50 transition-colors">
+                                        <td class="px-6 py-4 text-sm font-bold text-slate-700">@fee.FeeName</td>
+                                        <td class="px-6 py-4">
+                                            @{
+                                                var feeBg = fee.Status.ToPaymentStatusBootstrapClass() switch {
+                                                    "bg-success" => "bg-emerald-100 text-emerald-700 border-emerald-200",
+                                                    _ => "bg-slate-100 text-slate-500 border-slate-200"
+                                                };
+                                            }
+                                            <span class="inline-flex px-2 py-0.5 rounded text-[9px] font-black uppercase tracking-wider @feeBg border">@fee.Status</span>
                                         </td>
-                                        <td>@transaction.PaymentMethod</td>
+                                        <td class="px-6 py-4 text-right">
+                                            <span class="text-sm font-black text-slate-900 tabular-nums">@fee.CalculatedAmount.ToString("N0")</span>
+                                        </td>
                                     </tr>
                                 }
                             </tbody>
@@ -310,52 +403,52 @@
                     }
                     else
                     {
-                        <p class="text-muted">No repayments recorded yet.</p>
+                        <div class="p-12 text-center text-slate-400 text-[10px] font-black uppercase tracking-widest">Zero Service Charges Defined</div>
                     }
                 </div>
-            </div>
-        </div>
 
-        <!-- Tab 1: Customer Info -->
-        <div class="tab-pane fade" id="customer" role="tabpanel" aria-labelledby="customer-tab">
-            <div class="card mb-4">
-                <div class="card-header bg-primary text-white">
-                    <h5 class="card-title mb-0">Customer Information</h5>
-                </div>
-                <div class="card-body">
-                    <dl class="row">
-                        <dt class="col-sm-4">Full Name</dt>
-                        <dd class="col-sm-8">@Model.Customer.FirstName @Model.Customer.LastName</dd>
-
-                        <dt class="col-sm-4">Email</dt>
-                        <dd class="col-sm-8">@Model.Customer.Email</dd>
-
-                        <dt class="col-sm-4">Phone</dt>
-                        <dd class="col-sm-8">@Model.Customer.Phone</dd>
-
-                        <dt class="col-sm-4">Address</dt>
-                        <dd class="col-sm-8">@Model.Customer.Address</dd>
-
-                        <dt class="col-sm-4">Identification Number</dt>
-                        <dd class="col-sm-8">@Model.Customer.IdentificationNumber</dd>
-
-                        @*<dt class="col-sm-4">Branch</dt>
-                            <dd class="col-sm-8">@Model.Customer.Branch?.Name</dd>*@
-                    </dl>
+                <!-- Penalties Section -->
+                <div class="card overflow-hidden border-amber-100 bg-white">
+                    <div class="p-6 bg-amber-50/30 border-b border-amber-100 text-center">
+                        <h3 class="text-[10px] font-black text-amber-800 uppercase tracking-widest">Infraction & Penalties Ledger</h3>
+                    </div>
+                    @if (Model.PenaltyTransactions?.Any() == true)
+                    {
+                        <table class="w-full text-left">
+                            <thead>
+                                <tr class="text-[9px] font-black text-amber-400 uppercase tracking-widest border-b border-amber-100">
+                                    <th class="px-6 py-4">Occurrence Date</th>
+                                    <th class="px-6 py-4">Infraction Classification</th>
+                                    <th class="px-6 py-4 text-right">Chargeable Amount</th>
+                                    <th class="px-6 py-4">Settlement Status</th>
+                                </tr>
+                            </thead>
+                            <tbody class="divide-y divide-amber-50/50">
+                                @foreach (var penalty in Model.PenaltyTransactions)
+                                {
+                                    <tr class="hover:bg-rose-50/10 transition-colors">
+                                        <td class="px-6 py-4 text-xs font-bold text-slate-600 whitespace-nowrap">@penalty.PenaltyDate.ToString("MMM dd, yyyy")</td>
+                                        <td class="px-6 py-4">
+                                            <div class="text-xs font-black text-slate-900 leading-tight">@penalty.PenaltyType</div>
+                                            <div class="text-[9px] text-slate-400 font-medium italic mt-0.5 opacity-60">@penalty.Description</div>
+                                        </td>
+                                        <td class="px-6 py-4 text-right">
+                                            <span class="text-sm font-black text-rose-600 tabular-nums">@penalty.PenaltyAmount.ToString("N0")</span>
+                                        </td>
+                                        <td class="px-6 py-4 whitespace-nowrap text-center">
+                                            <span class="inline-flex px-2 py-0.5 rounded text-[9px] font-black uppercase tracking-wider bg-rose-50 text-rose-600 border border-rose-100">@penalty.Status</span>
+                                        </td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    }
+                    else
+                    {
+                        <div class="p-12 text-center text-amber-400 text-[10px] font-black uppercase tracking-widest">Excellent Standing - Zero Penalties</div>
+                    }
                 </div>
             </div>
         </div>
     </div>
-</div>
-
-@section Scripts {
-    <script>
-        // Tooltip support
-        document.addEventListener("DOMContentLoaded", function () {
-            var tooltipTriggerList = [].slice.call(document.querySelectorAll('[data-bs-toggle="tooltip"]'));
-            var tooltipList = tooltipTriggerList.map(function (tooltipEl) {
-                return new bootstrap.Tooltip(tooltipEl);
-            });
-        });
-    </script>
-}
+</div>

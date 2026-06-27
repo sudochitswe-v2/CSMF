@@ -1,66 +1,164 @@
-﻿@model ICollection<LoanFeeReadViewModel>
+@model ICollection<LoanFeeReadViewModel>
 @{
-    ViewData["Title"] = "Loan Fees";
+    ViewData["Title"] = "Fee Governance";
 }
 
-<div class="container mt-4">
-    <div class="d-flex justify-content-between align-items-center mb-4">
-        <a asp-action="Create" class="btn btn-primary">
-            <i class="bi bi-cash-stack me-2"></i>New Loan Fee
+<div class="max-w-7xl mx-auto space-y-10 pb-12">
+    <!-- Header Protocol -->
+    <div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-6">
+        <div>
+            <h1 class="text-3xl font-black text-slate-900 tracking-tight mb-2">Revenue Governance</h1>
+            <p class="text-xs font-black text-indigo-500 uppercase tracking-[0.3em] flex items-center">
+                <i class="bi bi-bank2 mr-2"></i>
+                Service Charge & Yield Protocols
+            </p>
+        </div>
+        <a asp-action="Create" class="h-14 px-10 bg-slate-900 text-white rounded-2xl font-black text-[11px] uppercase tracking-widest shadow-xl shadow-slate-200 transition-all hover:-translate-y-1 active:scale-95 flex items-center gap-3">
+            <i class="bi bi-shield-plus"></i>
+            <span>Register Fee Protocol</span>
         </a>
     </div>
 
     @if (Model.Any())
     {
-        <table class="table table-hover">
-            <thead>
-                <tr>
-                    <th>Name</th>
-                    <th>Type</th>
-                    <th>Value</th>
-                    <th>Actions</th>
-                </tr>
-            </thead>
-            <tbody>
-                @foreach (var item in Model)
-                {
-                    <tr>
-                        <td>@item.FeeName</td>
-                        <td>@item.FeeType</td>
-                        @if (item.FeeType.Equals(DefinedLoanFeeTypes.PercentageOnPrincipal.ToString(),
-                                        StringComparison.OrdinalIgnoreCase))
+        <div class="card bg-white shadow-2xl shadow-slate-200/50 rounded-[2.5rem] border border-slate-100 overflow-hidden">
+            <div class="overflow-x-auto">
+                <table class="w-full text-left border-collapse">
+                    <thead>
+                        <tr class="text-[10px] font-black text-slate-400 uppercase tracking-[0.2em] border-b border-slate-50 bg-slate-50/20">
+                            <th class="px-10 py-6">Protocol Identifier</th>
+                            <th class="px-10 py-6">Computation Logic</th>
+                            <th class="px-10 py-6 text-right">Yield Assessment</th>
+                            <th class="px-10 py-6 text-right">Management</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-slate-50">
+                        @foreach (var item in Model)
                         {
-                            <td>@item.FeePercentage%</td>
+                            <tr class="group hover:bg-slate-50 transition-all duration-300">
+                                <td class="px-10 py-8">
+                                    <div class="flex items-center gap-5">
+                                        <div class="h-14 w-14 bg-slate-100 text-slate-400 rounded-2xl flex items-center justify-center group-hover:bg-indigo-600 group-hover:text-white transition-all duration-500 shadow-sm">
+                                            <i class="bi bi-receipt-cutoff text-xl"></i>
+                                        </div>
+                                        <div class="flex flex-col">
+                                            <span class="text-sm font-black text-slate-900 tracking-tight">@item.FeeName</span>
+                                            <span class="text-[9px] font-black text-slate-400 uppercase tracking-widest mt-1">Authorized Protocol</span>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td class="px-10 py-8">
+                                    <span class="inline-flex h-8 items-center px-4 rounded-xl text-[10px] font-black uppercase tracking-widest @(item.FeeType.Contains("Percentage") ? "bg-emerald-50 text-emerald-600 border border-emerald-100" : "bg-blue-50 text-blue-600 border border-blue-100")">
+                                        <span class="h-1.5 w-1.5 rounded-full @(item.FeeType.Contains("Percentage") ? "bg-emerald-500" : "bg-blue-500") mr-3"></span>
+                                        @item.FeeType
+                                    </span>
+                                </td>
+                                <td class="px-10 py-8 text-right tabular-nums">
+                                    @if (item.FeeType.Equals(DefinedLoanFeeTypes.PercentageOnPrincipal.ToString(), StringComparison.OrdinalIgnoreCase))
+                                    {
+                                        <div class="flex flex-col items-end">
+                                            <span class="text-lg font-black text-emerald-600 tracking-tight">@item.FeePercentage%</span>
+                                            <span class="text-[9px] font-black text-slate-400 uppercase tracking-widest">Principal Delta</span>
+                                        </div>
+                                    }
+                                    else
+                                    {
+                                        <div class="flex flex-col items-end">
+                                            <div class="flex items-baseline gap-1">
+                                                <span class="text-lg font-black text-slate-900 tracking-tight">@item.FeeAmount.ToString("N0")</span>
+                                                <span class="text-[9px] font-black text-slate-400 uppercase tracking-widest">MMK</span>
+                                            </div>
+                                            <span class="text-[9px] font-black text-slate-400 uppercase tracking-widest">Fixed Assessment</span>
+                                        </div>
+                                    }
+                                </td>
+                                <td class="px-10 py-8">
+                                    <div class="flex justify-end items-center gap-3">
+                                        <a asp-action="Edit" asp-route-id="@item.Id" 
+                                           class="h-11 w-11 rounded-xl flex items-center justify-center bg-white text-slate-400 border border-slate-200 hover:text-indigo-600 hover:border-indigo-600 transition-all shadow-sm group/btn">
+                                            <i class="bi bi-pencil-square text-lg group-hover/btn:scale-110 transition-transform"></i>
+                                        </a>
+                                        <form id="delete-form-@item.Id" asp-action="Delete" asp-route-id="@item.Id" method="post" class="inline">
+                                            <button type="button" @@click="confirmDelete(@item.Id, '@item.FeeName')"
+                                                    class="h-11 w-11 rounded-xl flex items-center justify-center bg-white text-rose-400 border border-slate-200 hover:text-rose-600 hover:border-rose-600 transition-all shadow-sm group/btn">
+                                                <i class="bi bi-trash-fill text-lg group-hover/btn:scale-110 transition-transform"></i>
+                                            </button>
+                                        </form>
+                                    </div>
+                                </td>
+                            </tr>
                         }
-                        else
-                        {
-                            <td>@item.FeeAmount.ToString("N0")</td>
-                        }
-                        <td>
-                            <a asp-action="Edit" asp-route-id="@item.Id" class="btn btn-sm btn-outline-primary me-2">
-                                <i class="bi bi-pencil-square"></i>
-                            </a>
-                            <form asp-action="Delete" asp-route-id="@item.Id" method="post" class="d-inline">
-                                <button type="submit" class="btn btn-sm btn-outline-danger"
-                                    onclick="return confirm('Are you sure you want to delete @item.FeeName?');">
-                                    <i class="bi bi-trash"></i>
-                                </button>
-                            </form>
-                        </td>
-                    </tr>
-                }
-            </tbody>
-        </table>
-
+                    </tbody>
+                </table>
+            </div>
+        </div>
     }
     else
     {
-        <div class="alert alert-info text-center">No loan fees found.</div>
+        <div class="card p-24 flex flex-col items-center justify-center text-center bg-white shadow-2xl shadow-slate-200/50 rounded-[3rem] border border-slate-100">
+            <div class="h-24 w-24 bg-slate-50 rounded-[2rem] flex items-center justify-center text-slate-200 mb-8 border border-slate-100">
+                <i class="bi bi-cash-stack text-5xl"></i>
+            </div>
+            <h3 class="text-2xl font-black text-slate-900 tracking-tight mb-2">No Protocol Registered</h3>
+            <p class="max-w-xs text-[10px] font-black text-slate-400 uppercase tracking-widest leading-loose">
+                The financial infrastructure has not yet defined any transaction or service fee protocols. Initiate a registration to define revenue parameters.
+            </p>
+        </div>
     }
 
-    <div class="mt-4">
-        <a asp-controller="Home" asp-action="Index" class="btn btn-outline-secondary">
-            <i class="bi bi-arrow-left me-2"></i>Back to Dashboard
+    <!-- Strategic Shortcuts -->
+    <div class="flex items-center gap-6 pt-6 border-t border-slate-100">
+        <a asp-controller="Home" asp-action="Index" class="h-12 px-6 rounded-2xl bg-white border border-slate-200 text-slate-400 hover:text-indigo-600 hover:border-indigo-100 transition-all flex items-center gap-3 group shadow-sm">
+            <i class="bi bi-house-door group-hover:-translate-y-0.5 transition-transform"></i>
+            <span class="text-[10px] font-black uppercase tracking-widest">Network Core</span>
         </a>
     </div>
 </div>
+
+@section Scripts {
+    <script>
+        function confirmDelete(id, name) {
+            Notiflix.Confirm.init({
+                titleColor: "#e11d48",
+                okButtonBackground: '#e11d48',
+                cancelButtonBackground: '#64748b',
+                width: '360px',
+                borderRadius: '32px',
+                fontFamily: 'Inter',
+            });
+            Notiflix.Confirm.show(
+                'Decommission Protocol',
+                `Are you certain you want to destroy the '${name}' fee protocol? This will terminate its application to future loan assets within the system registry.`,
+                'Confirm Destruction',
+                'Abort Protocol',
+                function okCb() {
+                    document.getElementById('delete-form-' + id).submit();
+                }
+            );
+        }
+    </script>
+}
+
+@section Scripts {
+    <script>
+        function confirmDelete(id, name) {
+            Notiflix.Confirm.init({
+                titleColor: "#e11d48",
+                okButtonBackground: '#e11d48',
+                cancelButtonBackground: '#64748b',
+                width: '320px',
+                borderRadius: '24px',
+                fontFamily: 'Inter',
+            });
+            Notiflix.Confirm.show(
+                'Decommission Fee',
+                `Are you certain you want to destroy the '${name}' fee protocol? This will terminate its application to future loan assets.`,
+                'Confirm Destruction',
+                'Abort',
+                function okCb() {
+                    document.getElementById('delete-form-' + id).submit();
+                }
+            );
+        }
+    </script>
+}

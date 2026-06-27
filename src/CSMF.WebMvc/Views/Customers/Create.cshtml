@@ -1,112 +1,173 @@
-﻿@model CustomerCreateViewModel
+@model CustomerCreateViewModel
 @{
     ViewData["Title"] = "Create Customer";
 }
 
-<div class="container">
-    <div class="card shadow-sm w-100">
-        <div class="card-body">
-            @if (!ViewData.ModelState.IsValid)
-            {
-                <div class="alert alert-danger mb-4">
-                    <strong>Please fix the following errors:</strong>
-                    <ul>
-                        @foreach (var error in ViewData.ModelState.Values.SelectMany(v => v.Errors))
-                        {
-                            <li>@error.ErrorMessage</li>
-                        }
-                    </ul>
+<div class="max-w-4xl mx-auto space-y-6">
+    <!-- Header -->
+    <div class="flex items-center justify-between">
+        <div>
+            <h1 class="text-2xl font-bold text-slate-900">@ViewData["Title"]</h1>
+            <p class="text-sm text-slate-500 mt-1">Register a new customer to the system.</p>
+        </div>
+        <a asp-action="Index" class="inline-flex items-center text-sm font-medium text-slate-600 hover:text-indigo-600 transition-colors">
+            <i class="bi bi-arrow-left mr-2"></i> Back to List
+        </a>
+    </div>
+
+    @if (!ViewData.ModelState.IsValid)
+    {
+        <div class="bg-rose-50 border-l-4 border-rose-500 p-4 rounded-r-xl shadow-sm mb-6">
+            <div class="flex">
+                <div class="flex-shrink-0">
+                    <i class="bi bi-exclamation-circle-fill text-rose-500"></i>
                 </div>
-            }
-            @* <div asp-validation-summary="ModelOnly" class="alert alert-danger mb-4"></div> *@
-
-            <form asp-action="Create" method="post">
-
-                <div class="row g-4">
-                    <!-- First Name -->
-                    <div class="col-md-6">
-                        <label asp-for="FirstName" class="form-label"></label>
-                        <input asp-for="FirstName" class="form-control" />
-                        <span asp-validation-for="FirstName" class="text-danger"></span>
-                    </div>
-
-                    <!-- Last Name -->
-                    <div class="col-md-6">
-                        <label asp-for="LastName" class="form-label"></label>
-                        <input asp-for="LastName" class="form-control" />
-                        <span asp-validation-for="LastName" class="text-danger"></span>
-                    </div>
-
-                    <!-- Email -->
-                    <div class="col-md-6">
-                        <label asp-for="Email" class="form-label"></label>
-                        <input asp-for="Email" type="email" class="form-control" />
-                        <span asp-validation-for="Email" class="text-danger"></span>
-                    </div>
-
-                    <!-- Phone -->
-                    <div class="col-md-6">
-                        <label asp-for="Phone" class="form-label"></label>
-                        <input asp-for="Phone" class="form-control" />
-                        <span asp-validation-for="Phone" class="text-danger"></span>
-                    </div>
-
-                    <!-- ID Number -->
-                    <div class="col-md-6">
-                        <label asp-for="IdentificationNumber" class="form-label"></label>
-                        <input asp-for="IdentificationNumber" class="form-control" />
-                        <span asp-validation-for="IdentificationNumber" class="text-danger"></span>
-                    </div>
-
-                    <!-- Branch Selection (Radio Buttons) -->
-                    <div class="col-md-6">
-                        <label class="form-label">Select Branch</label>
-                        <div class="border rounded p-3 bg-light">
-                            @if (Model.Branches != null && Model.Branches.Any())
+                <div class="ml-3">
+                    <h3 class="text-sm font-bold text-rose-800">Please correct the following errors:</h3>
+                    <div class="mt-2 text-sm text-rose-700">
+                        <ul class="list-disc list-inside space-y-1">
+                            @foreach (var error in ViewData.ModelState.Values.SelectMany(v => v.Errors))
                             {
-                                foreach (var branch in Model.Branches)
-                                {
-                                    <div class="form-check">
-                                        <input class="form-check-input"
-                                               type="radio"
-                                               name="BranchId"
-                                               value="@branch.Id"
-                                               id="branch-@branch.Id"
-                                               @(Model.BranchId == branch.Id ? "checked" : "") />
-
-                                        <label class="form-check-label" for="branch-@branch.Id">
-                                            @branch.Name
-                                        </label>
-                                    </div>
-                                }
+                                <li>@error.ErrorMessage</li>
                             }
-                            else
-                            {
-                                <div class="text-muted">No branches available.</div>
-                            }
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+    }
 
-                            <span asp-validation-for="BranchId" class="text-danger d-block mt-1"></span>
+    <form asp-action="Create" method="post" class="space-y-8">
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+            <!-- Left Column: Primary Info -->
+            <div class="lg:col-span-2 space-y-8">
+                <!-- Personal Details Card -->
+                <div class="card p-6 md:p-8 space-y-6">
+                    <div class="flex items-center border-b border-slate-100 pb-4 mb-2">
+                        <div class="h-8 w-8 rounded-lg bg-indigo-50 text-indigo-600 flex items-center justify-center mr-3">
+                            <i class="bi bi-person-bounding-box"></i>
+                        </div>
+                        <h5 class="text-lg font-bold text-slate-800">Personal Details</h5>
+                    </div>
+
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                        <div class="space-y-2">
+                            <label asp-for="FirstName" class="block text-sm font-semibold text-slate-700">First Name</label>
+                            <input asp-for="FirstName" class="form-input" placeholder="Enter first name" />
+                            <span asp-validation-for="FirstName" class="text-xs text-rose-600 font-medium"></span>
+                        </div>
+                        <div class="space-y-2">
+                            <label asp-for="LastName" class="block text-sm font-semibold text-slate-700">Last Name</label>
+                            <input asp-for="LastName" class="form-input" placeholder="Enter last name" />
+                            <span asp-validation-for="LastName" class="text-xs text-rose-600 font-medium"></span>
+                        </div>
+                        <div class="space-y-2">
+                            <label asp-for="Email" class="block text-sm font-semibold text-slate-700">Email Address</label>
+                            <div class="relative">
+                                <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                                    <i class="bi bi-envelope text-slate-400"></i>
+                                </div>
+                                <input asp-for="Email" type="email" class="form-input pl-10" placeholder="customer@example.com" />
+                            </div>
+                            <span asp-validation-for="Email" class="text-xs text-rose-600 font-medium"></span>
+                        </div>
+                        <div class="space-y-2">
+                            <label asp-for="Phone" class="block text-sm font-semibold text-slate-700">Phone Number</label>
+                            <div class="relative">
+                                <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                                    <i class="bi bi-telephone text-slate-400"></i>
+                                </div>
+                                <input asp-for="Phone" class="form-input pl-10" placeholder="+95 9..." />
+                            </div>
+                            <span asp-validation-for="Phone" class="text-xs text-rose-600 font-medium"></span>
+                        </div>
+                        <div class="md:col-span-2 space-y-2">
+                            <label asp-for="IdentificationNumber" class="block text-sm font-semibold text-slate-700">Identification (NRC / ID)</label>
+                            <div class="relative">
+                                <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                                    <i class="bi bi-card-text text-slate-400"></i>
+                                </div>
+                                <input asp-for="IdentificationNumber" class="form-input pl-10" placeholder="e.g. 12/DAGAMA(N)000000" />
+                            </div>
+                            <span asp-validation-for="IdentificationNumber" class="text-xs text-rose-600 font-medium"></span>
                         </div>
                     </div>
-                    <!-- Address -->
-                    <div class="col-md-12">
-                        <label asp-for="Address" class="form-label"></label>
-                        <textarea asp-for="Address" class="form-control" rows="3"></textarea>
-                        <span asp-validation-for="Address" class="text-danger"></span>
+                </div>
+
+                <!-- Address Card -->
+                <div class="card p-6 md:p-8 space-y-6">
+                    <div class="flex items-center border-b border-slate-100 pb-4 mb-2">
+                        <div class="h-8 w-8 rounded-lg bg-emerald-50 text-emerald-600 flex items-center justify-center mr-3">
+                            <i class="bi bi-geo-alt font-bold"></i>
+                        </div>
+                        <h5 class="text-lg font-bold text-slate-800">Address Information</h5>
+                    </div>
+                    <div class="space-y-2">
+                        <label asp-for="Address" class="block text-sm font-semibold text-slate-700">Residential Address</label>
+                        <textarea asp-for="Address" class="form-input min-h-[120px]" placeholder="Enter full address details..."></textarea>
+                        <span asp-validation-for="Address" class="text-xs text-rose-600 font-medium"></span>
                     </div>
                 </div>
+            </div>
 
+            <!-- Right Column: Branch Selection -->
+            <div class="space-y-8">
+                <div class="card p-6 space-y-4">
+                    <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+                        <h5 class="text-sm font-bold text-slate-800 uppercase tracking-wider flex items-center">
+                            <i class="bi bi-building text-amber-500 mr-2"></i>
+                            Assign Branch
+                        </h5>
+                    </div>
 
-                <div class="d-grid gap-2 d-md-flex justify-content-between mt-4">
-                    <a asp-action="Index" class="btn btn-outline-secondary">
-                        <i class="bi bi-arrow-left"></i> Back to List
-                    </a>
-                    <button type="submit" class="btn btn-success">
-                        <i class="bi bi-save"></i> Save Changes
-                    </button>
+                    <div class="space-y-3">
+                        @if (Model.Branches != null && Model.Branches.Any())
+                        {
+                            <div class="grid grid-cols-1 gap-3">
+                                @foreach (var branch in Model.Branches)
+                                {
+                                    <label class="flex items-center p-4 rounded-2xl border-2 border-slate-100 bg-slate-50/30 hover:bg-amber-50/30 hover:border-amber-100 cursor-pointer transition-all duration-200 group relative">
+                                        <input type="radio" name="BranchId" value="@branch.Id" 
+                                               class="h-5 w-5 border-slate-300 text-amber-500 focus:ring-amber-500 transition-all duration-200"
+                                               @(Model.BranchId == branch.Id ? "checked" : "") />
+                                        <div class="ml-4">
+                                            <span class="block text-sm font-bold text-slate-700 group-hover:text-amber-800">@branch.Name</span>
+                                            <span class="text-[10px] text-slate-400 font-medium uppercase tracking-tight">System Branch</span>
+                                        </div>
+                                    </label>
+                                }
+                            </div>
+                        }
+                        else
+                        {
+                            <div class="text-center py-10 border-2 border-dashed border-slate-100 rounded-2xl">
+                                <i class="bi bi-building-exclamation text-3xl text-slate-200 mb-2 block"></i>
+                                <p class="text-xs text-slate-400 italic font-medium px-4">No branches found. Please create a branch first.</p>
+                            </div>
+                        }
+                        <span asp-validation-for="BranchId" class="text-xs text-rose-600 font-medium"></span>
+                    </div>
+
+                    <div class="mt-8 p-4 bg-slate-50 rounded-2xl border border-slate-100 border-dashed">
+                        <div class="flex items-start">
+                            <i class="bi bi-info-circle text-indigo-500 mt-0.5 mr-3"></i>
+                            <p class="text-[11px] text-slate-500 leading-relaxed font-medium">
+                                Customers can only be assigned to one branch. This helps in organizing staff caseloads and reporting.
+                            </p>
+                        </div>
+                    </div>
                 </div>
-
-            </form>
+            </div>
         </div>
-    </div>
+
+        <!-- Form Actions -->
+        <div class="flex flex-col sm:flex-row items-center justify-end gap-3 pt-6 border-t border-slate-100">
+            <a asp-action="Index" class="btn-secondary w-full sm:w-auto text-center px-10">
+                Cancel
+            </a>
+            <button type="submit" class="btn-primary w-full sm:w-auto px-12 shadow-lg shadow-indigo-100 font-bold">
+                <i class="bi bi-save2 mr-2"></i> Register Customer
+            </button>
+        </div>
+    </form>
 </div>

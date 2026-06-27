@@ -1,115 +1,231 @@
-﻿@model CustomerLoanStatementViewModel
+@model CustomerLoanStatementViewModel
 @{
-    ViewBag.Title = $"Loan Statement for {Model.Customer.FullName}";
+    ViewData["Title"] = $"Financial Statement: {Model.Customer.FullName}";
 }
-<div class="mb-4">
-    <a asp-controller="Customers" asp-action="Detail" asp-route-id="@Model.Customer.Id" class="btn btn-outline-secondary btn-sm">
-        <i class="bi bi-arrow-left me-2"></i>Back to Customer
-    </a>
-</div>
 
-@foreach (var loan in Model.LoanStatements)
-{
-
-    <div class="card mb-4">
-        <div class="card-header d-flex justify-content-between align-items-center">
-            <div>
-                Loan ID: @loan.LoanId | Product: @loan.ProductName
-            </div>
-            <div>
-                <a asp-controller="Reports" asp-action="ExportStatementsPdf" asp-route-customerId="@Model.Customer.Id" asp-route-loanId="@loan.LoanId" class="btn btn-danger me-2">
-                    <i class="bi bi-file-earmark-pdf"></i> Export PDF
-                </a>
-                <a asp-controller="Reports" asp-action="ExportStatementsExcel" asp-route-customerId="@Model.Customer.Id" asp-route-loanId="@loan.LoanId" class="btn btn-success">
-                    <i class="bi bi-file-earmark-excel"></i> Export Excel
-                </a>
-            </div>
+<div class="max-w-7xl mx-auto space-y-8 pb-12">
+    <!-- Header -->
+    <div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-6">
+        <div class="space-y-2">
+            <h1 class="text-3xl font-black text-slate-900 tracking-tight leading-none">Loan Portfolio Statement</h1>
+            <p class="text-xs font-black text-indigo-500 uppercase tracking-widest flex items-center">
+                <i class="bi bi-person-fill mr-2"></i>
+                @Model.Customer.FullName - Financial Summary & Longitudinal Data
+            </p>
         </div>
-        <div class="card-body">
-            <h5>Loan Summary</h5>
-            <ul>
-                <li>Principal: @loan.Principal.ToString("N0")</li>
-                <li>Interest Rate: @loan.InterestRate %</li>
-                <li>Release Date: @loan.ReleaseDate.ToShortDateString()</li>
-                <li>Total Interest: @loan.TotalInterest.ToString("N0")</li>
-                <li>Total Repayment: @loan.TotalRepayment.ToString("N0")</li>
-                <li>Current Balance: <strong>@loan.CurrentBalance.ToString("N0")</strong></li>
-            </ul>
-
-            <h5>Schedule</h5>
-            <table class="table table-sm table-bordered">
-                <thead>
-                    <tr>
-                        <th>Inst #</th>
-                        <th>Due Date</th>
-                        <th>Principal</th>
-                        <th>Interest</th>
-                        <th>Total</th>
-                        <th>Status</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    @foreach (var s in loan.Schedule)
-                    {
-                        <tr>
-                            <td>@s.InstallmentNumber</td>
-                            <td>@s.DueDate.ToShortDateString()</td>
-                            <td>@s.PrincipalAmount.ToString("N0")</td>
-                            <td>@s.InterestAmount.ToString("N0")</td>
-                            <td>@s.TotalAmount.ToString("N0")</td>
-                            <td>@s.Status</td>
-                        </tr>
-                    }
-                </tbody>
-            </table>
-
-            <h5>Payments History</h5>
-            <table class="table table-sm table-striped">
-                <thead>
-                    <tr>
-                        <th>Date</th>
-                        <th>Principal</th>
-                        <th>Interest</th>
-                        <th>Fees</th>
-                        <th>Penalty</th>
-                        <th>Total</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    @foreach (var t in loan.Payments)
-                    {
-                        <tr>
-                            <td>@t.PaymentDate.ToShortDateString()</td>
-                            <td>@t.PrincipalPaid.ToString("N0")</td>
-                            <td>@t.InterestPaid.ToString("N0")</td>
-                            <td>@t.FeePaid.ToString("N0")</td>
-                            <td>@t.PenaltyPaid.ToString("N0")</td>
-                            <td>@t.AmountPaid.ToString("N0")</td>
-                        </tr>
-                    }
-                </tbody>
-            </table>
-
-            <h5>Loan Fees</h5>
-            <table class="table table-sm table-bordered">
-                <thead>
-                    <tr>
-                        <th>Fee Name</th>
-                        <th>Amount</th>
-                        <th>Status</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    @foreach (var f in loan.Fees)
-                    {
-                        <tr>
-                            <td>@f.FeeName</td>
-                            <td>@f.CalculatedAmount.ToString("N0")</td>
-                            <td>@f.Status</td>
-                        </tr>
-                    }
-                </tbody>
-            </table>
+        <div class="flex items-center gap-3">
+            <div class="flex items-center gap-2">
+                <a asp-controller="Reports" asp-action="ExportStatementsPdf" asp-route-customerId="@Model.Customer.Id" 
+                   class="h-10 px-4 rounded-xl bg-rose-50 text-rose-600 hover:bg-rose-100 transition-all shadow-sm flex items-center gap-2 group border border-rose-100">
+                    <i class="bi bi-file-earmark-pdf"></i>
+                    <span class="text-[10px] font-black uppercase tracking-widest">Global PDF</span>
+                </a>
+                <a asp-controller="Reports" asp-action="ExportStatementsExcel" asp-route-customerId="@Model.Customer.Id" 
+                   class="h-10 px-4 rounded-xl bg-emerald-50 text-emerald-600 hover:bg-emerald-100 transition-all shadow-sm flex items-center gap-2 group border border-emerald-100">
+                    <i class="bi bi-file-earmark-excel"></i>
+                    <span class="text-[10px] font-black uppercase tracking-widest">Global Excel</span>
+                </a>
+            </div>
+            <a asp-controller="Customers" asp-action="Detail" asp-route-id="@Model.Customer.Id" 
+               class="h-10 px-4 rounded-xl border border-slate-200 text-slate-400 hover:text-indigo-600 hover:border-indigo-100 transition-all shadow-sm flex items-center gap-2 group bg-white">
+                <i class="bi bi-arrow-left group-hover:-translate-x-1 transition-transform"></i>
+                <span class="text-[10px] font-black uppercase tracking-widest">Back</span>
+            </a>
         </div>
     </div>
-}
+
+    @if (Model.LoanStatements != null && Model.LoanStatements.Any())
+    {
+        @foreach (var loan in Model.LoanStatements)
+        {
+            <div class="card bg-white shadow-2xl shadow-slate-200/50 rounded-[2.5rem] border border-slate-100 overflow-hidden group">
+                <!-- Loan Identity Bar -->
+                <div class="px-10 py-8 bg-slate-900 text-white flex flex-col md:flex-row justify-between items-start md:items-center gap-6">
+                    <div class="flex items-center gap-5">
+                        <div class="h-14 w-14 bg-white/10 rounded-2xl flex items-center justify-center text-2xl backdrop-blur-md border border-white/10 shadow-2xl">
+                            <i class="bi bi-safe2"></i>
+                        </div>
+                        <div>
+                            <h2 class="text-xl font-black tracking-tight flex items-center gap-3">
+                                ID: <span class="text-indigo-400">@loan.LoanId</span>
+                                <span class="h-6 w-px bg-white/20"></span>
+                                @loan.ProductName
+                            </h2>
+                            <p class="text-[10px] font-black text-slate-400 uppercase tracking-[0.2em] mt-1">Instrument Parameters & Maturity Schedule</p>
+                        </div>
+                    </div>
+                    <div class="flex items-center gap-3">
+                        <a asp-controller="Reports" asp-action="ExportStatementsPdf" asp-route-customerId="@Model.Customer.Id" asp-route-loanId="@loan.LoanId" 
+                           class="h-11 px-5 rounded-xl bg-white/5 border border-white/10 text-[10px] font-black uppercase tracking-widest hover:bg-white/15 transition-all flex items-center gap-2">
+                            <i class="bi bi-file-pdf"></i> PDF
+                        </a>
+                        <a asp-controller="Reports" asp-action="ExportStatementsExcel" asp-route-customerId="@Model.Customer.Id" asp-route-loanId="@loan.LoanId" 
+                           class="h-11 px-5 rounded-xl bg-white/5 border border-white/10 text-[10px] font-black uppercase tracking-widest hover:bg-white/15 transition-all flex items-center gap-2">
+                            <i class="bi bi-file-excel"></i> Excel
+                        </a>
+                    </div>
+                </div>
+
+                <!-- Dashboard Metrics -->
+                <div class="px-10 py-10 grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-8 bg-slate-50/30">
+                    <div class="space-y-1">
+                        <p class="text-[9px] font-black text-slate-400 uppercase tracking-widest">Principal</p>
+                        <p class="text-xl font-black text-slate-900 tabular-nums">@loan.Principal.ToString("N0")</p>
+                    </div>
+                    <div class="space-y-1">
+                        <p class="text-[9px] font-black text-slate-400 uppercase tracking-widest">Yield (%)</p>
+                        <p class="text-xl font-black text-indigo-600 tabular-nums">@loan.InterestRate %</p>
+                    </div>
+                    <div class="space-y-1">
+                        <p class="text-[9px] font-black text-slate-400 uppercase tracking-widest">Release Org</p>
+                        <p class="text-xl font-black text-slate-900">@loan.ReleaseDate.ToShortDateString()</p>
+                    </div>
+                    <div class="space-y-1">
+                        <p class="text-[9px] font-black text-slate-400 uppercase tracking-widest">Accrued Interest</p>
+                        <p class="text-xl font-black text-amber-600 tabular-nums">@loan.TotalInterest.ToString("N0")</p>
+                    </div>
+                    <div class="space-y-1">
+                        <p class="text-[9px] font-black text-slate-400 uppercase tracking-widest">Total Commitment</p>
+                        <p class="text-xl font-black text-slate-900 tabular-nums">@loan.TotalRepayment.ToString("N0")</p>
+                    </div>
+                    <div class="space-y-1 p-4 bg-white rounded-2xl shadow-sm border border-slate-100 flex flex-col justify-center">
+                        <p class="text-[9px] font-black text-emerald-600 uppercase tracking-widest">Remaining Exposure</p>
+                        <p class="text-xl font-black text-emerald-700 tabular-nums">@loan.CurrentBalance.ToString("N0")</p>
+                    </div>
+                </div>
+
+                <!-- Detailed Ledgers -->
+                <div class="p-10 space-y-12">
+                    <!-- Schedule Table -->
+                    <div class="space-y-4">
+                        <div class="flex items-center gap-3">
+                            <div class="h-8 w-8 bg-indigo-50 text-indigo-600 rounded-lg flex items-center justify-center">
+                                <i class="bi bi-calendar-range"></i>
+                            </div>
+                            <h3 class="text-xs font-black text-slate-800 uppercase tracking-[0.2em]">Amortization Schedule</h3>
+                        </div>
+                        <div class="overflow-hidden border border-slate-100 rounded-3xl shadow-sm bg-white">
+                            <table class="w-full text-left border-collapse">
+                                <thead>
+                                    <tr class="bg-slate-50 border-b border-slate-100">
+                                        <th class="px-8 py-4 text-[9px] font-black uppercase text-slate-400 tracking-widest">Inst #</th>
+                                        <th class="px-8 py-4 text-[9px] font-black uppercase text-slate-400 tracking-widest">Maturity Date</th>
+                                        <th class="px-8 py-4 text-[9px] font-black uppercase text-slate-400 tracking-widest">Principal</th>
+                                        <th class="px-8 py-4 text-[9px] font-black uppercase text-slate-400 tracking-widest">Interest</th>
+                                        <th class="px-8 py-4 text-[9px] font-black uppercase text-slate-400 tracking-widest text-right">Aggregate</th>
+                                        <th class="px-8 py-4 text-[9px] font-black uppercase text-slate-400 tracking-widest text-center">Status</th>
+                                    </tr>
+                                </thead>
+                                <tbody class="divide-y divide-slate-50">
+                                    @foreach (var s in loan.Schedule)
+                                    {
+                                        <tr class="hover:bg-slate-50/50 transition-colors group/row">
+                                            <td class="px-8 py-4 text-xs font-black text-slate-400">#@s.InstallmentNumber</td>
+                                            <td class="px-8 py-4 text-xs font-bold text-slate-700 tabular-nums">@s.DueDate.ToShortDateString()</td>
+                                            <td class="px-8 py-4 text-xs font-bold text-slate-700 tabular-nums">@s.PrincipalAmount.ToString("N0")</td>
+                                            <td class="px-8 py-4 text-xs font-bold text-indigo-600 tabular-nums">@s.InterestAmount.ToString("N0")</td>
+                                            <td class="px-8 py-4 text-xs font-black text-slate-900 tabular-nums text-right">@s.TotalAmount.ToString("N0")</td>
+                                            <td class="px-8 py-4 text-center">
+                                                <span class="inline-flex items-center px-3 py-1 rounded-full text-[8px] font-black uppercase tracking-widest @(s.Status == "Paid" ? "bg-emerald-50 text-emerald-600 border border-emerald-100" : "bg-amber-50 text-amber-600 border border-amber-100")">
+                                                    @s.Status
+                                                </span>
+                                            </td>
+                                        </tr>
+                                    }
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-1 lg:grid-cols-2 gap-10">
+                        <!-- Transaction History -->
+                        <div class="space-y-4">
+                            <div class="flex items-center gap-3">
+                                <div class="h-8 w-8 bg-emerald-50 text-emerald-600 rounded-lg flex items-center justify-center">
+                                    <i class="bi bi-clock-history"></i>
+                                </div>
+                                <h3 class="text-xs font-black text-slate-800 uppercase tracking-[0.2em]">Validated Payments</h3>
+                            </div>
+                            <div class="overflow-hidden border border-slate-100 rounded-3xl shadow-sm bg-white">
+                                <table class="w-full text-left border-collapse">
+                                    <thead>
+                                        <tr class="bg-slate-50 border-b border-slate-100">
+                                            <th class="px-8 py-4 text-[9px] font-black uppercase text-slate-400 tracking-widest">Execution</th>
+                                            <th class="px-8 py-4 text-[9px] font-black uppercase text-slate-400 tracking-widest text-right">Amount</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody class="divide-y divide-slate-50">
+                                        @foreach (var t in loan.Payments)
+                                        {
+                                            <tr class="hover:bg-slate-50/50 transition-colors">
+                                                <td class="px-8 py-4 text-xs font-bold text-slate-700 tabular-nums">@t.PaymentDate.ToShortDateString()</td>
+                                                <td class="px-8 py-4 text-xs font-black text-emerald-600 tabular-nums text-right">@t.AmountPaid.ToString("N0")</td>
+                                            </tr>
+                                        }
+                                        @if (!loan.Payments.Any())
+                                        {
+                                            <tr>
+                                                <td colspan="2" class="px-8 py-10 text-center">
+                                                    <p class="text-[10px] font-bold text-slate-300 uppercase tracking-widest">No activity identified</p>
+                                                </td>
+                                            </tr>
+                                        }
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+
+                        <!-- Ancillary Fees -->
+                        <div class="space-y-4">
+                            <div class="flex items-center gap-3">
+                                <div class="h-8 w-8 bg-amber-50 text-amber-600 rounded-lg flex items-center justify-center">
+                                    <i class="bi bi-tag"></i>
+                                </div>
+                                <h3 class="text-xs font-black text-slate-800 uppercase tracking-[0.2em]">Service Assessment</h3>
+                            </div>
+                            <div class="overflow-hidden border border-slate-100 rounded-3xl shadow-sm bg-white">
+                                <table class="w-full text-left border-collapse">
+                                    <thead>
+                                        <tr class="bg-slate-50 border-b border-slate-100">
+                                            <th class="px-8 py-4 text-[9px] font-black uppercase text-slate-400 tracking-widest">Protocol</th>
+                                            <th class="px-8 py-4 text-[9px] font-black uppercase text-slate-400 tracking-widest text-right">Valuation</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody class="divide-y divide-slate-50">
+                                        @foreach (var f in loan.Fees)
+                                        {
+                                            <tr class="hover:bg-slate-50/50 transition-colors">
+                                                <td class="px-8 py-4 text-xs font-bold text-slate-700">@f.FeeName</td>
+                                                <td class="px-8 py-4 text-xs font-black text-amber-600 tabular-nums text-right">@f.CalculatedAmount.ToString("N0")</td>
+                                            </tr>
+                                        }
+                                        @if (!loan.Fees.Any())
+                                        {
+                                            <tr>
+                                                <td colspan="2" class="px-8 py-10 text-center">
+                                                    <p class="text-[10px] font-bold text-slate-300 uppercase tracking-widest">No fees detected</p>
+                                                </td>
+                                            </tr>
+                                        }
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        }
+    }
+    else
+    {
+        <div class="flex flex-col items-center justify-center py-24 px-8 text-center bg-white shadow-2xl shadow-slate-200/50 rounded-[2.5rem] border border-slate-100">
+            <div class="h-24 w-24 bg-slate-50 rounded-[2rem] flex items-center justify-center text-slate-200 text-4xl mb-8 border border-slate-100">
+                <i class="bi bi-safe-fill"></i>
+            </div>
+            <h5 class="text-xl font-black text-slate-900 tracking-tight mb-2">Portfolio Void</h5>
+            <p class="text-xs font-bold text-slate-400 uppercase tracking-[0.2em] max-w-sm mx-auto">
+                No active loan instruments or financial agreements identified for this client entity in the secure registry.
+            </p>
+        </div>
+    }
+</div>

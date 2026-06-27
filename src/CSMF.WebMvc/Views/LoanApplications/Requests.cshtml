@@ -1,99 +1,152 @@
-﻿@using CSMF.WebMvc.Extensions
+@using CSMF.WebMvc.Extensions
 @model ICollection<LoanApplicationReadViewModel>
 @{
     ViewData["Title"] = "Pending Approval Loan Application";
 }
-<div class="d-flex justify-content-end align-items-center flex-wrap">
-    <a asp-action="Requests" class="btn btn-outline-primary">
-        <i class="bi bi-arrow-clockwise me-2"></i>Refresh
-    </a>
-</div>
-@if (Model.Any())
-{
-    
-    <div class="table-responsive">
-        <table class="table table-hover align-middle">
-            <thead class="table-light">
-                <tr>
-                    <th>Loan No.</th>
-                    <th>Customer</th>
-                    <th>Status</th>
-                    <th>Principal</th>
-                    <th>Release Date</th>
-                    <th>Actions</th>
-                </tr>
-            </thead>
-            <tbody>
-                @foreach (var loan in Model)
-                {
-                    <tr>
-                        <td>@loan.Id</td>
-                        <td>@loan.Customer.FullName</td>
-                        <td>
-                            @{
-                                string bg = loan.Status.ToLoanStatusBootstrapClass();
-                            }
-                            <span class="badge @bg">@loan.Status</span>
-                        </td>
-                        <td>@loan.PrincipalAmount.ToString("N0")</td>
-                        <td>@loan.ReleaseDate.ToString("dd/MMMM/yyyy")</td>
 
-                        <td class="text-end">
-
-                            @{
-                                var approve = nameof(DefinedLoanApplicationStatus.Active);
-                                var denied = nameof(DefinedLoanApplicationStatus.Denied);
-                            }
-
-                            <form id="Approve-form-@loan.Id" asp-action="UpdateStatus" method="post" class="d-inline">
-                                <input type="hidden" name="Id" value="@loan.Id" />
-                                <input type="hidden" name="Status" value="@approve" />
-                                <button type="button" class="btn btn-sm btn-outline-success"
-                                        onclick="confirmUpdateStatus('@loan.Id','Approve')">
-                                    <i class="bi bi-check-square"></i>
-                                </button>
-                            </form>
-
-                            <form id="Reject-form-@loan.Id" asp-action="UpdateStatus" method="post" class="d-inline">
-                                <input type="hidden" name="Id" value="@loan.Id" />
-                                <input type="hidden" name="Status" value="@denied" />
-                                <button type="button" class="btn btn-sm btn-outline-danger"
-                                        onclick="confirmUpdateStatus('@loan.Id','Reject')">
-                                    <i class="bi bi-x-square-fill"></i>
-                                </button>
-                            </form>
-                        </td>
-                    </tr>
-                }
-            </tbody>
-        </table>
+<div class="max-w-7xl mx-auto space-y-8">
+    <!-- Header -->
+    <div class="flex items-center justify-between">
+        <div>
+            <h1 class="text-3xl font-black text-slate-900 tracking-tight leading-none mb-2">Pending Approvals</h1>
+            <p class="text-xs font-black text-indigo-400 uppercase tracking-widest flex items-center">
+                <span class="h-1.5 w-1.5 bg-indigo-500 rounded-full mr-2 animate-pulse"></span>
+                Action Required: Digital Assets Awaiting Verification
+            </p>
+        </div>
+        <div class="flex items-center gap-2 bg-indigo-50/50 px-4 py-2 rounded-2xl border border-indigo-100/50">
+            <i class="bi bi-clock-history text-indigo-500"></i>
+            <span class="text-[10px] font-black text-indigo-600 uppercase tracking-widest">Active Requests: @Model.Count</span>
+        </div>
     </div>
 
-}
-else
-{
-    <div class="alert alert-info text-center mt-3">No pending approval applications found.</div>
-}
+    @if (Model.Any())
+    {
+        <div class="card overflow-hidden bg-white shadow-xl shadow-slate-200/50 border border-slate-100">
+            <div class="overflow-x-auto">
+                <table class="w-full text-left">
+                    <thead>
+                        <tr class="text-[10px] font-black text-slate-400 uppercase tracking-[0.2em] bg-slate-50/50 border-b border-slate-100">
+                            <th class="px-8 py-5">Protocol ID</th>
+                            <th class="px-8 py-5">Customer Profile</th>
+                            <th class="px-8 py-5">Asset Valuation</th>
+                            <th class="px-8 py-5">Classification</th>
+                            <th class="px-8 py-5">Target Release</th>
+                            <th class="px-8 py-5 text-right">Verification Action</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-slate-50">
+                        @foreach (var loan in Model)
+                        {
+                            <tr class="hover:bg-slate-50/50 transition-all group">
+                                <td class="px-8 py-6">
+                                    <span class="text-sm font-black text-slate-900 font-mono tracking-tighter">#@loan.Id</span>
+                                </td>
+                                <td class="px-8 py-6">
+                                    <div class="flex items-center gap-3">
+                                        <div class="h-10 w-10 bg-indigo-50 rounded-xl flex items-center justify-center text-indigo-600 group-hover:scale-110 transition-transform">
+                                            <i class="bi bi-person-badge-fill"></i>
+                                        </div>
+                                        <div class="min-w-0">
+                                            <p class="text-sm font-black text-slate-900 truncate tracking-tight">@loan.Customer.FullName</p>
+                                            <p class="text-[10px] font-bold text-slate-400 uppercase tracking-tighter">Verified Client</p>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td class="px-8 py-6">
+                                    <div class="flex flex-col">
+                                        <span class="text-sm font-black text-slate-900 tabular-nums tracking-tighter">@loan.PrincipalAmount.ToString("N0")</span>
+                                        <span class="text-[8px] font-black text-indigo-400 uppercase tracking-widest">MMK Valuation</span>
+                                    </div>
+                                </td>
+                                <td class="px-8 py-6">
+                                    @{
+                                        var statusStyles = loan.Status switch
+                                        {
+                                            nameof(DefinedLoanApplicationStatus.Requested) => "bg-blue-50 text-blue-600 border-blue-100",
+                                            _ => "bg-slate-50 text-slate-500 border-slate-100"
+                                        };
+                                    }
+                                    <span class="inline-flex px-3 py-1 rounded-full text-[9px] font-black uppercase tracking-widest border @statusStyles">@loan.Status</span>
+                                </td>
+                                <td class="px-8 py-6">
+                                    <div class="flex items-center gap-2 text-slate-500 font-bold">
+                                        <i class="bi bi-calendar-check text-[10px]"></i>
+                                        <span class="text-xs font-black tracking-tighter">@loan.ReleaseDate.ToString("MMM dd, yyyy")</span>
+                                    </div>
+                                </td>
+                                <td class="px-8 py-6 text-right">
+                                    @{
+                                        var approve = nameof(DefinedLoanApplicationStatus.Active);
+                                        var denied = nameof(DefinedLoanApplicationStatus.Denied);
+                                    }
+                                    <div class="flex items-center justify-end gap-2 opacity-10 md:opacity-100 group-hover:opacity-100 transition-opacity">
+                                        <form id="Approve-form-@loan.Id" asp-action="UpdateStatus" method="post" class="inline">
+                                            <input type="hidden" name="Id" value="@loan.Id" />
+                                            <input type="hidden" name="Status" value="@approve" />
+                                            <button type="button" @@click="confirmUpdateStatus('@loan.Id', 'Approve')"
+                                                    class="h-9 w-9 rounded-xl flex items-center justify-center bg-emerald-50 text-emerald-600 border border-emerald-100 hover:bg-emerald-600 hover:text-white transition-all shadow-sm">
+                                                <i class="bi bi-check-lg"></i>
+                                            </button>
+                                        </form>
 
-<script>
+                                        <form id="Reject-form-@loan.Id" asp-action="UpdateStatus" method="post" class="inline">
+                                            <input type="hidden" name="Id" value="@loan.Id" />
+                                            <input type="hidden" name="Status" value="@denied" />
+                                            <button type="button" @@click="confirmUpdateStatus('@loan.Id', 'Reject')"
+                                                    class="h-9 w-9 rounded-xl flex items-center justify-center bg-rose-50 text-rose-600 border border-rose-100 hover:bg-rose-600 hover:text-white transition-all shadow-sm">
+                                                <i class="bi bi-x-lg"></i>
+                                            </button>
+                                        </form>
 
-    function confirmUpdateStatus(id, status) {
-        Notiflix.Confirm.init({
-            titleColor: "#dc3545",
-            okButtonBackground: '#dc3545',  // Bootstrap Red (Danger)
-            cancelButtonBackground: '#6c757d', // Optional: Bootstrap Secondary
-        });
-        Notiflix.Confirm.show(
-            'Confirm',
-            `Are you sure you want to update this loan no.#${id} to ${status}?`,
-            `Yes, ${status}`,
-            'Cancel',
-            function okCb() {
-                document.getElementById(`${status}-form-` + id).submit();
-            },
-            function cancelCb() {
-                // Do nothing
-            }
-        );
+                                        <a asp-action="Detail" asp-route-id="@loan.Id" 
+                                           class="h-9 w-9 rounded-xl flex items-center justify-center bg-indigo-50 text-indigo-600 border border-indigo-100 hover:bg-indigo-600 hover:text-white transition-all shadow-sm">
+                                            <i class="bi bi-eye"></i>
+                                        </a>
+                                    </div>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
     }
-</script>
+    else
+    {
+        <div class="card p-20 flex flex-col items-center justify-center text-center bg-slate-50/50 border-dashed border-2 border-slate-200">
+            <div class="h-20 w-20 bg-white shadow-xl shadow-slate-200/50 rounded-3xl flex items-center justify-center text-slate-300 mb-6 group-hover:scale-110 transition-transform">
+                <i class="bi bi-clipboard-check text-4xl"></i>
+            </div>
+            <h3 class="text-xl font-black text-slate-900 mb-2">Zero Pending Operations</h3>
+            <p class="max-w-xs text-[10px] font-bold text-slate-400 uppercase tracking-widest leading-relaxed">
+                All digital asset requests have been verified and processed by the compliance protocol.
+            </p>
+        </div>
+    }
+</div>
+
+@section Scripts {
+    <script>
+        function confirmUpdateStatus(id, status) {
+            const isApprove = status === 'Approve';
+            Notiflix.Confirm.init({
+                titleColor: isApprove ? "#059669" : "#e11d48",
+                okButtonBackground: isApprove ? '#059669' : '#e11d48',
+                cancelButtonBackground: '#64748b',
+                width: '320px',
+                borderRadius: '24px',
+                fontFamily: 'Inter',
+            });
+            Notiflix.Confirm.show(
+                'Digital Verification',
+                `Execute ${status} protocol for Loan commitment #${id}? This action will update the lifecycle status of this asset.`,
+                `Confirm ${status}`,
+                'Abort',
+                function okCb() {
+                    document.getElementById(`${status}-form-` + id).submit();
+                }
+            );
+        }
+    </script>
+}

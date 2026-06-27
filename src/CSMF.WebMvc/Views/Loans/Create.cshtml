@@ -1,265 +1,305 @@
-﻿@model LoanCreateViewModel
+@model LoanCreateViewModel
 @{
-    ViewData["Title"] = "Loan Entry";
+    ViewData["Title"] = "Deploy Loan Product";
 }
 
-<div class="container mt-4">
+<div class="max-w-5xl mx-auto space-y-8" x-data="{ legacyPenalty: @(Model.LatePenaltyEnabled ? "true" : "false") }">
+    <!-- Header -->
+    <div class="flex items-center justify-between">
+        <div>
+            <h1 class="text-3xl font-black text-slate-900 tracking-tight leading-none mb-2">Deploy Protocol</h1>
+            <p class="text-xs font-black text-indigo-400 uppercase tracking-widest flex items-center">
+                <i class="bi bi-cpu-fill mr-2"></i>
+                Initialize New Digital Asset Class
+            </p>
+        </div>
+        <a asp-action="Index" class="h-10 px-4 rounded-xl border border-slate-200 text-slate-400 hover:text-indigo-600 hover:border-indigo-600 transition-all shadow-sm flex items-center gap-2 group bg-white">
+            <i class="bi bi-arrow-left group-hover:-translate-x-1 transition-transform"></i>
+            <span class="text-[10px] font-black uppercase tracking-widest">Abort & Return</span>
+        </a>
+    </div>
 
     <!-- Validation Summary -->
     @if (!ViewData.ModelState.IsValid)
     {
-        <div class="alert alert-danger mb-4">
-            <strong>Please fix the following errors:</strong>
-            <ul>
+        <div class="p-6 bg-rose-50 border border-rose-100 rounded-3xl animate-in fade-in slide-in-from-top-4 duration-500">
+            <div class="flex items-center gap-3 mb-3 text-rose-600">
+                <i class="bi bi-exclamation-octagon-fill text-xl"></i>
+                <h3 class="text-xs font-black uppercase tracking-widest">Protocol Errors Detected</h3>
+            </div>
+            <ul class="space-y-1">
                 @foreach (var error in ViewData.ModelState.Values.SelectMany(v => v.Errors))
                 {
-                    <li>@error.ErrorMessage</li>
+                    <li class="text-[10px] font-bold text-rose-500 uppercase tracking-tight flex items-center">
+                        <span class="h-1 w-1 bg-rose-400 rounded-full mr-2"></span>
+                        @error.ErrorMessage
+                    </li>
                 }
             </ul>
         </div>
     }
 
-    <form asp-action="Create" method="post">
-        <!-- Loan Info -->
-        <div class="card shadow-sm mb-4">
-            <div class="card-header">
-                <h5 class="card-title mb-0">Loan Informations</h5>
+    <form asp-action="Create" method="post" class="space-y-8">
+        <!-- Section 01: Identity & Eligibility -->
+        <div class="card p-8 bg-white shadow-xl shadow-slate-200/50 border border-slate-100 relative overflow-hidden">
+            <div class="absolute top-0 right-0 p-8 opacity-5">
+                <i class="bi bi-fingerprint text-8xl"></i>
             </div>
-            <div class="card-body">
-                <div class="row g-3">
+            
+            <div class="relative z-10 space-y-8">
+                <div class="flex items-center gap-4">
+                    <div class="h-12 w-12 bg-slate-900 text-white rounded-2xl flex items-center justify-center text-xl shadow-lg shadow-slate-200">
+                        <span class="font-black">01</span>
+                    </div>
+                    <div>
+                        <h2 class="text-lg font-black text-slate-900 tracking-tight">Identity & Scope</h2>
+                        <p class="text-[10px] font-bold text-slate-400 uppercase tracking-widest">Define the unique signature of the loan asset</p>
+                    </div>
+                </div>
 
-                    <div class="col-md-6">
-                        <label asp-for="ProductTitle" class="form-label">Title</label>
-                        <input asp-for="ProductTitle" class="form-control" />
-                        <span asp-validation-for="ProductTitle" class="text-danger d-block mt-1"></span>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+                    <div class="space-y-2">
+                        <label asp-for="ProductTitle" class="text-[10px] font-black text-slate-400 uppercase tracking-[0.2em] ml-1">Asset Title</label>
+                        <input asp-for="ProductTitle" placeholder="e.g., Gold Premier Plus" 
+                               class="w-full px-6 py-4 bg-slate-50 border-none rounded-2xl text-sm font-bold text-slate-700 placeholder-slate-300 focus:ring-4 focus:ring-indigo-100/50 transition-all" />
+                        <span asp-validation-for="ProductTitle" class="text-[10px] font-bold text-rose-500 px-2"></span>
                     </div>
 
-                    <div class="col-md-12">
-                        <label asp-for="Description" class="form-label">Description</label>
-                        <textarea asp-for="Description" class="form-control" rows="3"></textarea>
-                        <span asp-validation-for="Description" class="text-danger d-block mt-1"></span>
+                    <div class="md:col-span-2 space-y-2">
+                        <label asp-for="Description" class="text-[10px] font-black text-slate-400 uppercase tracking-[0.2em] ml-1">Protocol Description</label>
+                        <textarea asp-for="Description" rows="3" placeholder="Define the terms and scope of this digital asset..." 
+                                  class="w-full px-6 py-4 bg-slate-50 border-none rounded-2xl text-sm font-bold text-slate-700 placeholder-slate-300 focus:ring-4 focus:ring-indigo-100/50 transition-all"></textarea>
+                        <span asp-validation-for="Description" class="text-[10px] font-bold text-rose-500 px-2"></span>
                     </div>
 
-                    <div class="d-flex border rounded p-3 gap-4">
-                        <label asp-for="EligibleCustomerLevels" class="form-label">Eligable Levels</label>
-                        @for (int i = 0; i < Model.LevelItems.Count; i++)
-                        {
-                            <div class="form-check border px-3 py-2 rounded text-center">
-                                <input type="checkbox"
-                                       asp-for="LevelItems[@i].IsChecked"
-                                       class="form-check-input" />
-                                <label class="form-check-label">
-                                    @Model.LevelItems[i].Name
+                    <div class="md:col-span-2 space-y-4">
+                        <label class="text-[10px] font-black text-slate-400 uppercase tracking-[0.2em] ml-1 block">Eligible Beneficiary Tiers</label>
+                        <div class="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-5 gap-4">
+                            @for (int i = 0; i < Model.LevelItems.Count; i++)
+                            {
+                                <label class="relative flex flex-col items-center justify-center p-4 rounded-2xl bg-slate-50 border-2 border-transparent cursor-pointer hover:bg-white hover:border-indigo-100 transition-all group has-[:checked]:bg-indigo-600 has-[:checked]:border-indigo-600">
+                                    <input type="checkbox" asp-for="LevelItems[@i].IsChecked" class="sr-only" />
+                                    <i class="bi bi-shield-check text-xl mb-2 text-slate-400 group-hover:text-indigo-500 group-[:has(:checked)]:text-indigo-200 transition-colors"></i>
+                                    <span class="text-[10px] font-black uppercase tracking-widest text-slate-600 group-hover:text-slate-900 group-[:has(:checked)]:text-white transition-colors">
+                                        @Model.LevelItems[i].Name
+                                    </span>
+                                    <input type="hidden" asp-for="LevelItems[@i].Name" />
                                 </label>
-                                <input type="hidden" asp-for="LevelItems[@i].Name" />
+                            }
+                        </div>
+                        <input type="hidden" asp-for="EligibleCustomerLevels" />
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Section 02: Treasury Limits (Duration & Principal) -->
+        <div class="card p-8 bg-white shadow-xl shadow-slate-200/50 border border-slate-100 relative overflow-hidden">
+            <div class="absolute top-0 right-0 p-8 opacity-5">
+                <i class="bi bi-bank2 text-8xl"></i>
+            </div>
+            
+            <div class="relative z-10 space-y-8">
+                <div class="flex items-center gap-4">
+                    <div class="h-12 w-12 bg-indigo-600 text-white rounded-2xl flex items-center justify-center text-xl shadow-lg shadow-indigo-200">
+                        <span class="font-black">02</span>
+                    </div>
+                    <div>
+                        <h2 class="text-lg font-black text-slate-900 tracking-tight">Treasury Constraints</h2>
+                        <p class="text-[10px] font-bold text-slate-400 uppercase tracking-widest">Configure capital allocation & maturity windows</p>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+                    <div class="space-y-6 p-6 bg-slate-50/50 rounded-3xl border border-slate-100">
+                        <h3 class="text-[10px] font-black text-indigo-500 uppercase tracking-widest mb-4">Capital Limits (MMK)</h3>
+                        <div class="space-y-4">
+                            <div class="space-y-2">
+                                <label asp-for="MinPrincipalAmount" class="text-[9px] font-black text-slate-400 uppercase tracking-widest ml-1">Minimum Allocation</label>
+                                <input asp-for="MinPrincipalAmount" class="w-full px-6 py-4 bg-white border-none rounded-2xl text-sm font-black text-slate-900 tabular-nums focus:ring-4 focus:ring-indigo-100/50 transition-all" />
+                                <span asp-validation-for="MinPrincipalAmount" class="text-[10px] font-bold text-rose-500 px-2"></span>
                             </div>
-                        }
+                            <div class="space-y-2">
+                                <label asp-for="MaxPrincipalAmount" class="text-[9px] font-black text-slate-400 uppercase tracking-widest ml-1">Maximum Allocation</label>
+                                <input asp-for="MaxPrincipalAmount" class="w-full px-6 py-4 bg-white border-none rounded-2xl text-sm font-black text-slate-900 tabular-nums focus:ring-4 focus:ring-indigo-100/50 transition-all" />
+                                <span asp-validation-for="MaxPrincipalAmount" class="text-[10px] font-bold text-rose-500 px-2"></span>
+                            </div>
+                        </div>
                     </div>
 
-                    <input type="hidden" asp-for="EligibleCustomerLevels" />
+                    <div class="space-y-6 p-6 bg-slate-50/50 rounded-3xl border border-slate-100">
+                        <h3 class="text-[10px] font-black text-indigo-500 uppercase tracking-widest mb-4">Maturity Configuration</h3>
+                        <div class="grid grid-cols-2 gap-4">
+                            <div class="space-y-2">
+                                <label asp-for="MinDurationValue" class="text-[9px] font-black text-slate-400 uppercase tracking-widest ml-1">Min Duration</label>
+                                <input asp-for="MinDurationValue" class="w-full px-6 py-4 bg-white border-none rounded-2xl text-sm font-black text-slate-900 focus:ring-4 focus:ring-indigo-100/50 transition-all" />
+                                <span asp-validation-for="MinDurationValue" class="text-[10px] font-bold text-rose-500 px-2"></span>
+                            </div>
+                            <div class="space-y-2">
+                                <label asp-for="MaxDurationValue" class="text-[9px] font-black text-slate-400 uppercase tracking-widest ml-1">Max Duration</label>
+                                <input asp-for="MaxDurationValue" class="w-full px-6 py-4 bg-white border-none rounded-2xl text-sm font-black text-slate-900 focus:ring-4 focus:ring-indigo-100/50 transition-all" />
+                                <span asp-validation-for="MaxDurationValue" class="text-[10px] font-bold text-rose-500 px-2"></span>
+                            </div>
+                            <div class="col-span-2 grid grid-cols-2 gap-4">
+                                <div class="space-y-2">
+                                    <label asp-for="DurationPeriod" class="text-[9px] font-black text-slate-400 uppercase tracking-widest ml-1">Window Unit</label>
+                                    <select asp-for="DurationPeriod" asp-items="@(new SelectList(Model.DurationPeriodOptions))" 
+                                            class="w-full px-6 py-4 bg-white border-none rounded-2xl text-sm font-bold text-slate-700 focus:ring-4 focus:ring-indigo-100/50 transition-all appearance-none cursor-pointer">
+                                        <option value="">-- Unit --</option>
+                                    </select>
+                                </div>
+                                <div class="space-y-2">
+                                    <label asp-for="DurationType" class="text-[9px] font-black text-slate-400 uppercase tracking-widest ml-1">Timeline Bias</label>
+                                    <select asp-for="DurationType" asp-items="@(new SelectList(Model.DurationTypeOptions))"
+                                            class="w-full px-6 py-4 bg-white border-none rounded-2xl text-sm font-bold text-slate-700 focus:ring-4 focus:ring-indigo-100/50 transition-all appearance-none cursor-pointer">
+                                        <option value="">-- Bias --</option>
+                                    </select>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
                 </div>
             </div>
         </div>
 
-        <!-- Duration Section Card -->
-        <div class="card shadow-sm mb-4">
-            <div class="card-header bg-primary text-white">
-                <h5 class="card-title mb-0">Duration</h5>
+        <!-- Section 03: Accrual & Amortization -->
+        <div class="card p-8 bg-white shadow-xl shadow-slate-200/50 border border-slate-100 relative overflow-hidden">
+            <div class="absolute top-0 right-0 p-8 opacity-5">
+                <i class="bi bi-graph-up-arrow text-8xl"></i>
             </div>
-            <div class="card-body">
-                <div class="row g-3">
-
-                    <div class="col-md-6">
-                        <label asp-for="MinPrincipalAmount" class="form-label">Minimum Principal Amount</label>
-                        <input asp-for="MinPrincipalAmount" class="form-control" />
-                        <span asp-validation-for="MinPrincipalAmount" class="text-danger d-block mt-1"></span>
+            
+            <div class="relative z-10 space-y-8">
+                <div class="flex items-center gap-4">
+                    <div class="h-12 w-12 bg-emerald-600 text-white rounded-2xl flex items-center justify-center text-xl shadow-lg shadow-emerald-200">
+                        <span class="font-black">03</span>
                     </div>
-
-                    <div class="col-md-6">
-                        <label asp-for="MaxPrincipalAmount" class="form-label">Maximum Principal Amount</label>
-                        <input asp-for="MaxPrincipalAmount" class="form-control" />
-                        <span asp-validation-for="MaxPrincipalAmount" class="text-danger d-block mt-1"></span>
+                    <div>
+                        <h2 class="text-lg font-black text-slate-900 tracking-tight">Accrual Logic</h2>
+                        <p class="text-[10px] font-bold text-slate-400 uppercase tracking-widest">Configure yield methods & repayment frequencies</p>
                     </div>
+                </div>
 
-                    <div class="col-md-6">
-                        <label asp-for="DurationPeriod" class="form-label">Duration Period</label>
-                        <select asp-for="DurationPeriod" class="form-select"
-                                asp-items="@(new SelectList(Model.DurationPeriodOptions))">
-                            <option value="">-- Select Duration Period --</option>
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+                    <div class="col-span-2 space-y-2">
+                        <label asp-for="InterestMethod" class="text-[10px] font-black text-slate-400 uppercase tracking-[0.2em] ml-1">Calculation Protocol</label>
+                        <select asp-for="InterestMethod" asp-items="@(new SelectList(Model.InterestMethodOptions))"
+                                class="w-full px-6 py-4 bg-slate-50 border-none rounded-2xl text-sm font-bold text-slate-700 focus:ring-4 focus:ring-emerald-100/50 transition-all appearance-none cursor-pointer">
+                            <option value="">-- Method --</option>
                         </select>
-                        <span asp-validation-for="DurationPeriod" class="text-danger d-block mt-1"></span>
+                        <span asp-validation-for="InterestMethod" class="text-[10px] font-bold text-rose-500 px-2"></span>
                     </div>
 
-                    <div class="col-md-6">
-                        <label asp-for="DurationType" class="form-label">Duration Type</label>
-                        <select asp-for="DurationType" class="form-select"
-                                asp-items="@(new SelectList(Model.DurationTypeOptions))">
-                            <option value="">-- Select Duration Type --</option>
+                    <div class="space-y-2">
+                        <label asp-for="InterestRate" class="text-[10px] font-black text-slate-400 uppercase tracking-[0.2em] ml-1">Base Yield (%)</label>
+                        <input asp-for="InterestRate" class="w-full px-6 py-4 bg-slate-50 border-none rounded-2xl text-sm font-black text-slate-900 tabular-nums focus:ring-4 focus:ring-emerald-100/50 transition-all" />
+                        <span asp-validation-for="InterestRate" class="text-[10px] font-bold text-rose-500 px-2"></span>
+                    </div>
+
+                    <div class="space-y-2">
+                        <label asp-for="InterestCycle" class="text-[10px] font-black text-slate-400 uppercase tracking-[0.2em] ml-1">Harvest Cycle</label>
+                        <select asp-for="InterestCycle" asp-items="@(new SelectList(Model.TimeCycleOptions))"
+                                class="w-full px-6 py-4 bg-slate-50 border-none rounded-2xl text-sm font-bold text-slate-700 focus:ring-4 focus:ring-emerald-100/50 transition-all appearance-none cursor-pointer">
+                            <option value="">-- Cycle --</option>
                         </select>
-                        <span asp-validation-for="DurationType" class="text-danger d-block mt-1"></span>
                     </div>
 
-                    <div class="col-md-6">
-                        <label asp-for="MinDurationValue" class="form-label">Minimum Duration</label>
-                        <input asp-for="MinDurationValue" class="form-control" />
-                        <small class="form-text text-muted">Minimum duration value</small>
-                        <span asp-validation-for="MinDurationValue" class="text-danger d-block mt-1"></span>
+                    <div class="col-span-2 space-y-2">
+                        <label asp-for="RepaymentCycle" class="text-[10px] font-black text-slate-400 uppercase tracking-[0.2em] ml-1">Amortization Cycle</label>
+                        <select asp-for="RepaymentCycle" asp-items="@(new SelectList(Model.TimeCycleOptions))"
+                                class="w-full px-6 py-4 bg-slate-50 border-none rounded-2xl text-sm font-bold text-slate-700 focus:ring-4 focus:ring-emerald-100/50 transition-all appearance-none cursor-pointer">
+                            <option value="">-- Cycle --</option>
+                        </select>
+                        <span asp-validation-for="RepaymentCycle" class="text-[10px] font-bold text-rose-500 px-2"></span>
                     </div>
-
-                    <div class="col-md-6">
-                        <label asp-for="MaxDurationValue" class="form-label">Maximum Duration</label>
-                        <input asp-for="MaxDurationValue" class="form-control" />
-                        <small class="form-text text-muted">Optional maximum duration</small>
-                        <span asp-validation-for="MaxDurationValue" class="text-danger d-block mt-1"></span>
-                    </div>
-
                 </div>
             </div>
         </div>
 
-        <!-- Interest & Repayment Section Card -->
-        <div class="card shadow-sm mb-4">
-            <div class="card-header bg-success text-white">
-                <h5 class="card-title mb-0">Interest & Repayment</h5>
+        <!-- Section 04: Compliance & Penalties -->
+        <div class="card p-8 bg-white shadow-xl shadow-slate-200/50 border border-slate-100 relative overflow-hidden">
+            <div class="absolute top-0 right-0 p-8 opacity-5">
+                <i class="bi bi-shield-lock text-8xl"></i>
             </div>
-            <div class="card-body">
-                <div class="row g-3">
+            
+            <div class="relative z-10 space-y-8">
+                <div class="flex items-center justify-between">
+                    <div class="flex items-center gap-4">
+                        <div class="h-12 w-12 bg-amber-500 text-white rounded-2xl flex items-center justify-center text-xl shadow-lg shadow-amber-200">
+                            <span class="font-black">04</span>
+                        </div>
+                        <div>
+                            <h2 class="text-lg font-black text-slate-900 tracking-tight">Compliance & Penalties</h2>
+                            <p class="text-[10px] font-bold text-slate-400 uppercase tracking-widest">Define enforcement protocols for default scenarios</p>
+                        </div>
+                    </div>
+                    
+                    <label class="inline-flex items-center cursor-pointer">
+                        <input type="checkbox" asp-for="LatePenaltyEnabled" class="sr-only peer" x-model="legacyPenalty" />
+                        <div class="relative w-11 h-6 bg-slate-200 peer-focus:outline-none peer-focus:ring-4 peer-focus:ring-amber-300 rounded-full peer peer-checked:after:translate-x-full rtl:peer-checked:after:-translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-amber-500"></div>
+                        <span class="ms-3 text-[10px] font-black text-slate-600 uppercase tracking-widest">Active Penalty</span>
+                    </label>
+                </div>
 
-                    <div class="col-md-6">
-                        <label asp-for="InterestMethod" class="form-label">Interest Method</label>
-                        <select asp-for="InterestMethod" class="form-select"
-                                asp-items="@(new SelectList(Model.InterestMethodOptions))">
-                            <option value="">-- Select Interest Method --</option>
-                        </select>
-                        <span asp-validation-for="InterestMethod" class="text-danger d-block mt-1"></span>
+                <div x-show="legacyPenalty" x-transition:enter="transition ease-out duration-300" x-transition:enter-start="opacity-0 translate-y-4" x-transition:enter-end="opacity-100 translate-y-0" class="grid grid-cols-1 md:grid-cols-3 gap-8 p-6 bg-amber-50/30 rounded-3xl border border-amber-100">
+                    <div class="space-y-4">
+                        <div class="space-y-2">
+                            <label asp-for="PenaltyType" class="text-[9px] font-black text-slate-400 uppercase tracking-widest ml-1">Penalty Trigger Type</label>
+                            <select asp-for="PenaltyType" asp-items="@(new SelectList(Model.PenaltyTypeOptions))"
+                                    class="w-full px-6 py-4 bg-white border-none rounded-2xl text-sm font-bold text-slate-700 focus:ring-4 focus:ring-amber-100/50 transition-all appearance-none cursor-pointer">
+                                <option value="">-- Trigger --</option>
+                            </select>
+                        </div>
+                        <div class="space-y-2">
+                            <label asp-for="GracePeriodDays" class="text-[9px] font-black text-slate-400 uppercase tracking-widest ml-1">Grace Period (Days)</label>
+                            <input asp-for="GracePeriodDays" class="w-full px-6 py-4 bg-white border-none rounded-2xl text-sm font-black text-slate-900 tabular-nums focus:ring-4 focus:ring-amber-100/50 transition-all" />
+                        </div>
                     </div>
 
-                    <div class="col-md-6">
-                        <label asp-for="InterestRate" class="form-label">Interest Rate</label>
-                        <input asp-for="InterestRate" class="form-control" />
-                        <small class="form-text text-muted">e.g., 5% interest rate</small>
-                        <span asp-validation-for="InterestRate" class="text-danger d-block mt-1"></span>
+                    <div class="space-y-4">
+                        <div class="space-y-2">
+                            <label asp-for="PenaltyFixedAmount" class="text-[9px] font-black text-slate-400 uppercase tracking-widest ml-1">Fixed Settlement</label>
+                            <input asp-for="PenaltyFixedAmount" class="w-full px-6 py-4 bg-white border-none rounded-2xl text-sm font-black text-slate-900 tabular-nums focus:ring-4 focus:ring-amber-100/50 transition-all" />
+                        </div>
+                        <div class="space-y-2">
+                            <label asp-for="PenaltyPercentage" class="text-[9px] font-black text-slate-400 uppercase tracking-widest ml-1">Yield-Based Fee (%)</label>
+                            <input asp-for="PenaltyPercentage" class="w-full px-6 py-4 bg-white border-none rounded-2xl text-sm font-black text-slate-900 tabular-nums focus:ring-4 focus:ring-amber-100/50 transition-all" />
+                        </div>
                     </div>
 
-                    <div class="col-md-6">
-                        <label asp-for="InterestCycle" class="form-label">Interest Cycle</label>
-                        <select asp-for="InterestCycle" class="form-select"
-                                asp-items="@(new SelectList(Model.TimeCycleOptions))">
-                            <option value="">-- Select Interest Cycle --</option>
-                        </select>
-                        <span asp-validation-for="InterestCycle" class="text-danger d-block mt-1"></span>
+                    <div class="space-y-4">
+                        <div class="space-y-2">
+                            <label asp-for="PenaltyCalculationBase" class="text-[9px] font-black text-slate-400 uppercase tracking-widest ml-1">Accrual Base</label>
+                            <select asp-for="PenaltyCalculationBase" asp-items="@(new SelectList(Model.PenaltyCalculationBaseOptions))"
+                                    class="w-full px-6 py-4 bg-white border-none rounded-2xl text-sm font-bold text-slate-700 focus:ring-4 focus:ring-amber-100/50 transition-all appearance-none cursor-pointer">
+                                <option value="">-- Base --</option>
+                            </select>
+                        </div>
+                        <div class="space-y-2">
+                            <label asp-for="RecurringPenaltyType" class="text-[9px] font-black text-slate-400 uppercase tracking-widest ml-1">Recurring Cycle</label>
+                            <select asp-for="RecurringPenaltyType" asp-items="@(new SelectList(Model.TimeCycleOptions))"
+                                    class="w-full px-6 py-4 bg-white border-none rounded-2xl text-sm font-bold text-slate-700 focus:ring-4 focus:ring-amber-100/50 transition-all appearance-none cursor-pointer">
+                                <option value="">-- Cycle --</option>
+                            </select>
+                        </div>
                     </div>
-
-                    <div class="col-md-6">
-                        <label asp-for="RepaymentCycle" class="form-label">Repayment Cycle</label>
-                        <select asp-for="RepaymentCycle" class="form-select"
-                                asp-items="@(new SelectList(Model.TimeCycleOptions))">
-                            <option value="">-- Select Repayment Cycle --</option>
-                        </select>
-                        <span asp-validation-for="RepaymentCycle" class="text-danger d-block mt-1"></span>
-                    </div>
-
                 </div>
             </div>
         </div>
 
-        <!-- Penalty Section Card -->
-        <div class="card shadow-sm mb-4">
-            <div class="card-header bg-warning text-dark">
-                <h5 class="card-title mb-0">Penalty Settings</h5>
-            </div>
-            <div class="card-body">
-
-                <!-- Enable Penalty Checkbox -->
-                <div class="mb-3 form-check form-switch">
-                    <input asp-for="LatePenaltyEnabled" class="form-check-input" type="checkbox" />
-                    <label asp-for="LatePenaltyEnabled" class="form-check-label">Enable Late Payment Penalty</label>
-                </div>
-
-                <!-- Conditional Fields (Only show if enabled) -->
-                <div id="penaltyFields" class="row g-3 penalty-field">
-
-                    <!-- Penalty Type & Grace Period Days -->
-                    <div class="col-md-6">
-                        <label asp-for="PenaltyType" class="form-label">Penalty Type</label>
-                        <select asp-for="PenaltyType" class="form-select"
-                                asp-items="@(new SelectList(Model.PenaltyTypeOptions))">
-                            <option value="">-- Select Penalty Type --</option>
-                        </select>
-                        <span asp-validation-for="PenaltyType" class="text-danger d-block mt-1"></span>
-                    </div>
-
-                    <div class="col-md-6">
-                        <label asp-for="GracePeriodDays" class="form-label">Grace Peroid Days</label>
-                        <input asp-for="GracePeriodDays" class="form-control" />
-                        <small class="form-text text-muted">Number of days before penalty applies</small>
-                        <span asp-validation-for="GracePeriodDays" class="text-danger d-block mt-1"></span>
-                    </div>
-
-                    <!-- Penalty Fixed Amount & Percentage -->
-                    <div class="col-md-6">
-                        <label asp-for="PenaltyFixedAmount" class="form-label">Penalty Fixed Amount</label>
-                        <input asp-for="PenaltyFixedAmount" class="form-control" />
-                        <small class="form-text text-muted">Fixed amount if selected</small>
-                        <span asp-validation-for="PenaltyFixedAmount" class="text-danger d-block mt-1"></span>
-                    </div>
-
-                    <div class="col-md-6">
-                        <label asp-for="PenaltyPercentage" class="form-label">Penalty Percentage</label>
-                        <input asp-for="PenaltyPercentage" class="form-control" />
-                        <small class="form-text text-muted">Percentage if selected</small>
-                        <span asp-validation-for="PenaltyPercentage" class="text-danger d-block mt-1"></span>
-                    </div>
-
-                    <!-- Penalty Base & Recurring Type -->
-                    <div class="col-md-6">
-                        <label asp-for="PenaltyCalculationBase" class="form-label">Penalty Calculation</label>
-                        <select asp-for="PenaltyCalculationBase" class="form-select"
-                                asp-items="@(new SelectList(Model.PenaltyCalculationBaseOptions))">
-                            <option value="">-- Select Base --</option>
-                        </select>
-                        <span asp-validation-for="PenaltyCalculationBase" class="text-danger d-block mt-1"></span>
-                    </div>
-
-                    <div class="col-md-6">
-                        <label asp-for="RecurringPenaltyType" class="form-label">Recurring Penalty Type</label>
-                        <select asp-for="RecurringPenaltyType" class="form-select"
-                                asp-items="@(new SelectList(Model.TimeCycleOptions))">
-                            <option value="">-- Select Recurring Type --</option>
-                        </select>
-                        <span asp-validation-for="RecurringPenaltyType" class="text-danger d-block mt-1"></span>
-                    </div>
-
-                </div>
-            </div>
-        </div>
-        <div class="d-grid gap-2 d-md-flex justify-content-between mt-4 mb-4">
-            <a asp-controller="Loans" asp-action="Index"
-               class="btn btn-outline-secondary">
-                <i class="bi bi-arrow-left me-2"></i>Back to Loan Products
+        <!-- Action Area -->
+        <div class="flex items-center justify-between pt-8 border-t border-slate-100">
+            <a asp-action="Index" class="h-14 px-8 rounded-2xl flex items-center gap-3 text-slate-400 font-black text-[11px] uppercase tracking-widest hover:text-slate-600 transition-all">
+                <i class="bi bi-x-lg"></i>
+                <span>Cancel Deployment</span>
             </a>
-            <button type="submit" class="btn btn-success">
-                <i class="bi bi-save"></i> Save Changes
+            <button type="submit" class="h-14 px-12 bg-indigo-600 hover:bg-indigo-700 text-white rounded-2xl font-black text-[11px] uppercase tracking-widest shadow-xl shadow-indigo-100 transition-all hover:-translate-y-1 active:scale-95 flex items-center gap-3">
+                <i class="bi bi-cloud-upload"></i>
+                <span>Execute Entry</span>
             </button>
         </div>
     </form>
-
 </div>
 
 @section Scripts {
-    <script>
-        document.addEventListener("DOMContentLoaded", function () {
-            const checkbox = document.getElementById("LatePenaltyEnabled");
-            const penaltyFields = document.getElementById("penaltyFields");
-
-            if (!checkbox || !penaltyFields) return;
-
-            // Initial state
-            penaltyFields.style.display = checkbox.checked ? 'flex' : 'none';
-
-            checkbox.addEventListener("change", function () {
-                penaltyFields.style.display = checkbox.checked ? 'flex' : 'none';
-            });
-        });
-    </script>
-}
+    <partial name="_ValidationScriptsPartial" />
+}

@@ -1,312 +1,390 @@
-﻿
 @model LoanApplicationCreateViewModel
 @{
     ViewData["Title"] = "Apply for Loan";
 }
 
-<div class="container mt-4">
+<div class="max-w-5xl mx-auto space-y-8" x-data="{ 
+    selectedFees: {},
+    updateFees() {
+        const ids = Object.keys(this.selectedFees);
+        document.getElementById('SelectedFeeIds').value = ids.join(';');
+    }
+}">
+    <!-- Header -->
+    <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-slate-100 pb-6">
+        <div>
+            <h1 class="text-2xl font-black text-slate-900 tracking-tight">Create Loan Commitment</h1>
+            <p class="text-sm text-slate-500 font-medium">Draft a new financial agreement for a verified customer.</p>
+        </div>
+        <div class="flex items-center gap-2">
+             <a asp-action="Index" class="btn-secondary px-4">
+                <i class="bi bi-x-lg mr-2"></i> Cancel
+            </a>
+        </div>
+    </div>
+
     <!-- Validation Summary -->
     @if (!ViewData.ModelState.IsValid)
     {
-        <div class="alert alert-danger mb-4">
-            <strong>Please fix the following errors:</strong>
-            <ul>
-                @foreach (var error in ViewData.ModelState.Values.SelectMany(v => v.Errors))
-                {
-                    <li>@error.ErrorMessage</li>
-                }
-            </ul>
+        <div class="bg-rose-50 border border-rose-100 rounded-2xl p-4 flex gap-3 animate-in fade-in slide-in-from-top-4 duration-300">
+            <i class="bi bi-exclamation-octagon-fill text-rose-500 text-xl"></i>
+            <div>
+                <h4 class="text-sm font-black text-rose-800 uppercase tracking-wider">Required Corrections</h4>
+                <ul class="mt-1 text-xs text-rose-600 font-medium list-disc list-inside">
+                    @foreach (var error in ViewData.ModelState.Values.SelectMany(v => v.Errors))
+                    {
+                        <li>@error.ErrorMessage</li>
+                    }
+                </ul>
+            </div>
         </div>
     }
 
-    <form asp-action="Create" method="post">
+    <form asp-action="Create" method="post" class="space-y-8">
         <input type="hidden" asp-for="CustomerId" />
         <input id="XLoanProductId" type="hidden" asp-for="LoanProductId" />
 
-        <!-- Selected Customer Card -->
-        <div class="card bg-light shadow-sm mb-4">
-            <div class="card-body">
-                <h6 class="card-subtitle mb-2 text-muted">Customer</h6>
-                <p class="card-text fw-bold fs-5">@Model.SelectedCustomer?.FirstName @Model.SelectedCustomer?.LastName</p>
-                <p class="card-text text-muted">
-                    <i class="bi bi-person-badge me-2"></i>NRC: @Model.SelectedCustomer?.IdentificationNumber
-                </p>
-                <a asp-controller="LoanApplications" asp-action="SelectCustomer"
-                   class="btn btn-outline-info btn-sm">
-                    <i class="bi bi-search me-2"></i>Change Customer
-                </a>
-            </div>
-        </div>
-
-        <!-- Loan Product Selection -->
-        <div class="card shadow-sm mb-4">
-            <div class="card-header bg-primary text-white">
-                <h5 class="card-title mb-0">Select Loan Product</h5>
-            </div>
-            <div class="card-body">
-                <div class="row g-3">
-                    <div class="col-md-12">
-                        <label asp-for="LoanProductId" class="form-label">Loan Product</label>
-                        <select asp-for="LoanProductId" class="form-select" id="LoanProductX"
-                                asp-items="@(new SelectList(Model.LoanProducts, "Id", "ProductTitle"))">
-                            <option value="">-- Select Loan Product --</option>
-                        </select>
-                        <span asp-validation-for="LoanProductId" class="text-danger d-block mt-1"></span>
+        <!-- Top Section: Customer & Product -->
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+            <!-- Customer Card -->
+            <div class="lg:col-span-1">
+                <div class="card p-6 bg-slate-900 text-white relative overflow-hidden group">
+                    <div class="absolute -right-4 -bottom-4 h-24 w-24 bg-indigo-500 rounded-full opacity-10 group-hover:scale-110 transition-transform duration-700"></div>
+                    <p class="text-[10px] font-black text-indigo-300 uppercase tracking-widest mb-4">Subject Customer</p>
+                    
+                    <div class="flex items-center gap-4 mb-6">
+                        <div class="h-14 w-14 bg-white/10 rounded-2xl flex items-center justify-center text-2xl border border-white/10">
+                            <i class="bi bi-person-bounding-box"></i>
+                        </div>
+                        <div class="min-w-0">
+                            <h3 class="text-lg font-black leading-tight truncate">@Model.SelectedCustomer?.FirstName @Model.SelectedCustomer?.LastName</h3>
+                            <p class="text-xs text-indigo-300 font-bold truncate">@Model.SelectedCustomer?.IdentificationNumber</p>
+                        </div>
                     </div>
-                    <div class="col-md-12">
-                        <label asp-for="Status" class="form-label"></label>
-                        <select asp-for="Status" class="form-select" id="LoanProductX"
-                                asp-items="@(new SelectList(Model.StatusOptions))">
-                            <option value="">-- Select Status --</option>
-                        </select>
-                        <span asp-validation-for="Status" class="text-danger d-block mt-1"></span>
+
+                    <a asp-action="SelectCustomer" class="block w-full py-2 bg-white/5 hover:bg-white/10 border border-white/10 rounded-xl text-[10px] font-black uppercase tracking-widest text-center transition-all">
+                        Change Customer
+                    </a>
+                </div>
+            </div>
+
+            <!-- Product Selection -->
+            <div class="lg:col-span-2">
+                <div class="card p-6 space-y-6 flex flex-col justify-center">
+                    <div class="flex items-center gap-2">
+                        <span class="h-4 w-1.5 bg-indigo-500 rounded-full"></span>
+                        <h3 class="text-sm font-black text-slate-800 uppercase tracking-widest">Product Definition</h3>
+                    </div>
+                    
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                        <div class="space-y-1.5">
+                            <label asp-for="LoanProductId" class="text-[10px] font-black text-slate-400 uppercase tracking-widest ml-1"></label>
+                            <select asp-for="LoanProductId" class="form-input" id="LoanProductX"
+                                    asp-items="@(new SelectList(Model.LoanProducts, "Id", "ProductTitle"))">
+                                <option value="">-- Choose Plan --</option>
+                            </select>
+                            <span asp-validation-for="LoanProductId" class="text-[10px] font-bold text-rose-500 block"></span>
+                        </div>
+
+                        <div class="space-y-1.5">
+                            <label asp-for="Status" class="text-[10px] font-black text-slate-400 uppercase tracking-widest ml-1"></label>
+                            <select asp-for="Status" class="form-input"
+                                    asp-items="@(new SelectList(Model.StatusOptions))">
+                                <option value="">-- Set Lifecycle --</option>
+                            </select>
+                            <span asp-validation-for="Status" class="text-[10px] font-bold text-rose-500 block"></span>
+                        </div>
                     </div>
                 </div>
             </div>
         </div>
 
-        <!-- Application Info Section -->
-        <div class="card shadow-sm mb-4">
-            <div class="card-header bg-success text-white">
-                <h5 class="card-title mb-0">Application Info</h5>
-            </div>
-            <div class="card-body">
-                <div class="row g-3">
+        <!-- Main Form Grid -->
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+            <!-- Financial Framework -->
+            <div class="card p-6 space-y-6 border-emerald-100 bg-emerald-50/5">
+                <div class="flex items-center gap-2">
+                    <span class="h-4 w-1.5 bg-emerald-500 rounded-full"></span>
+                    <h3 class="text-sm font-black text-slate-800 uppercase tracking-widest">Financial Framework</h3>
+                </div>
 
-                    <div class="col-md-6">
-                        <label asp-for="PrincipalAmount" class="form-label"></label>
-                        <input id="XPrincipalAmount" asp-for="PrincipalAmount" class="form-control" />
-                        <small class="form-text text-muted">Enter principal amount</small>
-                        <span asp-validation-for="PrincipalAmount" class="text-danger d-block mt-1"></span>
+                <div class="space-y-5">
+                    <div class="space-y-1.5">
+                        <label asp-for="PrincipalAmount" class="text-[10px] font-black text-slate-400 uppercase tracking-widest ml-1"></label>
+                        <div class="relative">
+                            <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-slate-400">
+                                <span class="text-[10px] font-bold font-mono">MMK</span>
+                            </div>
+                            <input id="XPrincipalAmount" asp-for="PrincipalAmount" class="form-input pl-12 font-black tabular-nums" />
+                        </div>
+                        <span asp-validation-for="PrincipalAmount" class="text-[10px] font-bold text-rose-500 block mt-1"></span>
                     </div>
 
-                    <div class="col-md-6">
-                        <label asp-for="ReleaseDate" class="form-label"></label>
-                        <input asp-for="ReleaseDate" class="form-control" type="date" />
-                        <span asp-validation-for="ReleaseDate" class="text-danger d-block mt-1"></span>
+                    <div class="grid grid-cols-2 gap-4">
+                        <div class="space-y-1.5">
+                            <label asp-for="Duration" class="text-[10px] font-black text-slate-400 uppercase tracking-widest ml-1"></label>
+                            <input id="XDuration" asp-for="Duration" class="form-input font-bold" />
+                            <span asp-validation-for="Duration" class="text-[10px] font-bold text-rose-500 block mt-1"></span>
+                        </div>
+                        <div class="space-y-1.5">
+                            <label asp-for="DurationPeriod" class="text-[10px] font-black text-slate-400 uppercase tracking-widest ml-1"></label>
+                            <select id="XDurationPeriod" asp-for="DurationPeriod" class="form-input"
+                                    asp-items="@(new SelectList(Model.DurationPeriodOptions))">
+                                <option value="">Period</option>
+                            </select>
+                            <span asp-validation-for="DurationPeriod" class="text-[10px] font-bold text-rose-500 block mt-1"></span>
+                        </div>
                     </div>
 
-                    <div class="col-md-6">
-                        <label asp-for="Duration" class="form-label"></label>
-                        <input id="XDuration" asp-for="Duration" class="form-control" />
-                        <small class="form-text text-muted">e.g., 6 months or 2 years</small>
-                        <span asp-validation-for="Duration" class="text-danger d-block mt-1"></span>
+                    <div class="space-y-1.5">
+                        <label asp-for="ReleaseDate" class="text-[10px] font-black text-slate-400 uppercase tracking-widest ml-1"></label>
+                        <input asp-for="ReleaseDate" class="form-input" type="date" />
+                        <span asp-validation-for="ReleaseDate" class="text-[10px] font-bold text-rose-500 block mt-1"></span>
                     </div>
-
-                    <div class="col-md-6">
-                        <label asp-for="DurationPeriod" class="form-label"></label>
-                        <select id="XDurationPeriod" asp-for="DurationPeriod" class="form-select"
-                                asp-items="@(new SelectList(Model.DurationPeriodOptions))">
-                            <option value="">-- Select Duration Period --</option>
-                        </select>
-                        <span asp-validation-for="DurationPeriod" class="text-danger d-block mt-1"></span>
-                    </div>
-
                 </div>
             </div>
-        </div>
 
-        <!-- Interest Section Card -->
-        <div class="card shadow-sm mb-4">
-            <div class="card-header bg-warning text-white">
-                <h5 class="card-title mb-0">Interest Settings</h5>
-            </div>
-            <div class="card-body">
-                <div class="row g-3">
+            <!-- Interest & Logic -->
+            <div class="card p-6 space-y-6 border-amber-100 bg-amber-50/5">
+                <div class="flex items-center gap-2">
+                    <span class="h-4 w-1.5 bg-amber-500 rounded-full"></span>
+                    <h3 class="text-sm font-black text-slate-800 uppercase tracking-widest">Interest & Accrual</h3>
+                </div>
 
-                    <div class="col-md-6">
-                        <label asp-for="InterestMethod" class="form-label"></label>
-                        <select id="XInterestMethod" asp-for="InterestMethod" class="form-select"
+                <div class="space-y-5">
+                    <div class="space-y-1.5">
+                        <label asp-for="InterestMethod" class="text-[10px] font-black text-slate-400 uppercase tracking-widest ml-1"></label>
+                        <select id="XInterestMethod" asp-for="InterestMethod" class="form-input"
                                 asp-items="@(new SelectList(Model.InterestMethodOptions))">
-                            <option value="">-- Select Interest Method --</option>
+                            <option value="">-- Calculation Method --</option>
                         </select>
-                        <span asp-validation-for="InterestMethod" class="text-danger d-block mt-1"></span>
+                        <span asp-validation-for="InterestMethod" class="text-[10px] font-bold text-rose-500 block mt-1"></span>
                     </div>
 
-                    <div class="col-md-6">
-                        <label asp-for="InterestRate" class="form-label"></label>
-                        <input id="XInterestRate" asp-for="InterestRate" class="form-control" />
-                        <small class="form-text text-muted">e.g., 5% interest rate</small>
-                        <span asp-validation-for="InterestRate" class="text-danger d-block mt-1"></span>
+                    <div class="grid grid-cols-2 gap-4">
+                        <div class="space-y-1.5">
+                            <label asp-for="InterestRate" class="text-[10px] font-black text-slate-400 uppercase tracking-widest ml-1"></label>
+                            <div class="relative">
+                                <input id="XInterestRate" asp-for="InterestRate" class="form-input pr-8 font-black tabular-nums" />
+                                <div class="absolute inset-y-0 right-0 pr-3 flex items-center pointer-events-none text-slate-400">
+                                    <span class="text-xs font-bold">%</span>
+                                </div>
+                            </div>
+                            <span asp-validation-for="InterestRate" class="text-[10px] font-bold text-rose-500 block mt-1"></span>
+                        </div>
+                        <div class="space-y-1.5">
+                            <label asp-for="InterestCycle" class="text-[10px] font-black text-slate-400 uppercase tracking-widest ml-1"></label>
+                            <select id="XInterestCycle" asp-for="InterestCycle" class="form-input"
+                                    asp-items="@(new SelectList(Model.TimeCycleOptions))">
+                                <option value="">Compounding</option>
+                            </select>
+                            <span asp-validation-for="InterestCycle" class="text-[10px] font-bold text-rose-500 block mt-1"></span>
+                        </div>
                     </div>
 
-                    <div class="col-md-6">
-                        <label asp-for="InterestCycle" class="form-label"></label>
-                        <select id="XInterestCycle" asp-for="InterestCycle" class="form-select"
-                                asp-items="@(new SelectList(Model.TimeCycleOptions))">
-                            <option value="">-- Select Interest Cycle --</option>
-                        </select>
-                        <span asp-validation-for="InterestCycle" class="text-danger d-block mt-1"></span>
+                    <div class="grid grid-cols-2 gap-4">
+                        <div class="space-y-1.5">
+                            <label asp-for="RepaymentCycle" class="text-[10px] font-black text-slate-400 uppercase tracking-widest ml-1"></label>
+                            <select id="XRepaymentCycle" asp-for="RepaymentCycle" class="form-input"
+                                    asp-items="@(new SelectList(Model.TimeCycleOptions))">
+                                <option value="">Repayment Cycle</option>
+                            </select>
+                            <span asp-validation-for="RepaymentCycle" class="text-[10px] font-bold text-rose-500 block mt-1"></span>
+                        </div>
+                        <div class="space-y-1.5">
+                            <label asp-for="RepaymentDay" class="text-[10px] font-black text-slate-400 uppercase tracking-widest ml-1"></label>
+                            <select asp-for="RepaymentDay" class="form-input font-bold"
+                                    asp-items="@(new SelectList(Model.RepaymentDayOptions, Model.RepaymentDay))">
+                                <option value="0">Specific Day</option>
+                            </select>
+                            <span asp-validation-for="RepaymentDay" class="text-[10px] font-bold text-rose-500 block mt-1"></span>
+                        </div>
                     </div>
-
                 </div>
             </div>
         </div>
 
-        <!-- Repayment Section Card -->
-        <div class="card shadow-sm mb-4">
-            <div class="card-header bg-info text-white">
-                <h5 class="card-title mb-0">Repayment Settings</h5>
-            </div>
-            <div class="card-body">
-                <div class="row g-3">
-
-                    <div class="col-md-6">
-                        <label asp-for="RepaymentCycle" class="form-label"></label>
-                        <select id="XRepaymentCycle" asp-for="RepaymentCycle" class="form-select"
-                                asp-items="@(new SelectList(Model.TimeCycleOptions))">
-                            <option value="">-- Select Repayment Cycle --</option>
-                        </select>
-                        <span asp-validation-for="RepaymentCycle" class="text-danger d-block mt-1"></span>
-                    </div>
-
-                    <div class="col-md-6">
-                        <label asp-for="RepaymentDay" class="form-label"></label>
-                        <select asp-for="RepaymentDay" class="form-select"
-                                asp-items="@(new SelectList(Model.RepaymentDayOptions, Model.RepaymentDay))">
-                            <option value="0">-- Select Day --</option>
-                        </select>
-                        <span asp-validation-for="RepaymentDay" class="text-danger d-block mt-1"></span>
-                    </div>
-
+        <!-- Fees & Extras -->
+        <div class="card p-6 space-y-6">
+            <div class="flex items-center justify-between">
+                <div class="flex items-center gap-2">
+                    <span class="h-4 w-1.5 bg-rose-500 rounded-full"></span>
+                    <h3 class="text-sm font-black text-slate-800 uppercase tracking-widest">Administrative Fees</h3>
                 </div>
-            </div>
-        </div>
-
-        <!-- Hidden field for Selected Fee IDs -->
-        <input type="hidden" asp-for="SelectedFeeIds" id="SelectedFeeIds" value="" />
-
-        <!-- Selected Fees Card -->
-        <div class="card shadow-sm mb-4">
-            <div class="card-header bg-secondary text-white d-flex justify-content-between">
-                <h5 class="card-title mb-0">Selected Fees</h5>
-                <button type="button" class="btn btn-outline-light btn-sm" data-bs-toggle="modal" data-bs-target="#feeModal">
-                    <i class="bi bi-plus-circle"></i> Add Fees
+                <button type="button" class="btn-secondary text-[10px] px-4 py-2 uppercase font-black tracking-widest" data-bs-toggle="modal" data-bs-target="#feeModal">
+                    <i class="bi bi-plus-circle mr-2"></i> Configure Fees
                 </button>
             </div>
-            <div class="card-body">
-                <ul id="SelectedFeeList" class="list-group small"></ul>
+
+            <input type="hidden" asp-for="SelectedFeeIds" id="SelectedFeeIds" />
+            
+            <div id="SelectedFeeList" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
+                <!-- Javascript will populate this -->
+            </div>
+            
+            <div id="NoFeesPlaceholder" class="p-8 text-center bg-slate-50 rounded-2xl border border-dashed border-slate-200">
+                <i class="bi bi-wallet2 text-2xl text-slate-200 mb-2 block"></i>
+                <p class="text-[10px] text-slate-400 font-black uppercase tracking-widest">No fees selected for this commitment</p>
             </div>
         </div>
 
-
-        <!-- Action Buttons -->
-        <div class="d-grid gap-2 d-md-flex justify-content-between mt-4 mb-4">
-            <div>
-                <a asp-controller="LoanApplications" asp-action="Index"
-                   class="btn btn-outline-secondary">
-                    <i class="bi bi-arrow-left me-2"></i>Back to List
-                </a>
-                <a asp-controller="Customers" asp-action="Detail" asp-route-id="@Model.CustomerId"
-                   class="btn btn-outline-secondary">
-                    <i class="bi bi-arrow-left me-2"></i>Back to Customer
-                </a>
+        <!-- Submission -->
+        <div class="flex flex-col sm:flex-row items-center justify-between gap-4 pt-4 pb-12">
+            <div class="flex items-center gap-4">
+               <a asp-controller="Customers" asp-action="Detail" asp-route-id="@Model.CustomerId" class="text-xs font-bold text-slate-400 hover:text-indigo-600 transition-colors uppercase tracking-widest flex items-center">
+                   <i class="bi bi-person-badge-fill mr-2"></i> Client Profile
+               </a>
             </div>
-            <button type="submit" class="btn btn-success">
-                <i class="bi bi-save"></i> Save Changes
+            <button type="submit" class="btn-primary w-full sm:w-auto px-12 py-4 shadow-xl shadow-indigo-200 group">
+                <span class="flex items-center justify-center gap-3">
+                    <i class="bi bi-check2-circle text-lg"></i>
+                    <span class="font-black uppercase tracking-widest">Establish Loan Commitment</span>
+                </span>
             </button>
         </div>
     </form>
 </div>
+
 <!-- Fee Selection Modal -->
-<div class="modal fade" id="feeModal" tabindex="-1" aria-labelledby="feeModalLabel" aria-hidden="true">
-    <div class="modal-dialog modal-lg">
-        <div class="modal-content">
-
-            <div class="modal-header">
-                <h5 class="modal-title" id="feeModalLabel">Select Loan Fees</h5>
-                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+<div class="modal fade" id="feeModal" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered modal-lg">
+        <div class="modal-content border-none rounded-[2rem] shadow-2xl overflow-hidden">
+            <div class="modal-header bg-slate-900 text-white p-8 border-none flex justify-between items-center">
+                <div class="flex items-center gap-3">
+                    <div class="h-10 w-10 bg-indigo-500 rounded-xl flex items-center justify-center">
+                        <i class="bi bi-gear-wide-connected text-xl"></i>
+                    </div>
+                    <div>
+                        <h5 class="text-lg font-black tracking-tight leading-none" id="feeModalLabel">Fee Configuration</h5>
+                        <p class="text-[10px] text-indigo-300 font-black uppercase tracking-widest mt-1">Available Administrative Charges</p>
+                    </div>
+                </div>
+                <button type="button" class="btn-close btn-close-white opacity-50 hover:opacity-100 transition-opacity" data-bs-dismiss="modal"></button>
             </div>
 
-            <div class="modal-body">
-                <input type="text" id="feeSearchInput" class="form-control mb-3" placeholder="Search fees..." />
-                <table class="table table-sm table-hover">
-                    <thead>
-                        <tr>
-                            <th>Select</th>
-                            <th>Fee Name</th>
-                        </tr>
-                    </thead>
-                    <tbody id="feeTableBody"></tbody>
-                </table>
-                <nav>
-                    <ul class="pagination justify-content-center" id="feePagination"></ul>
-                </nav>
+            <div class="modal-body p-8 bg-white">
+                <div class="relative mb-6">
+                    <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                        <i class="bi bi-search text-slate-400 text-sm"></i>
+                    </div>
+                    <input type="text" id="feeSearchInput" class="form-input pl-10 h-11 text-sm font-bold" placeholder="Search administrative fees..." />
+                </div>
+                
+                <div class="rounded-2xl border border-slate-100 overflow-hidden mb-6">
+                    <table class="w-full text-left">
+                        <thead>
+                            <tr class="bg-slate-50 border-b border-slate-100">
+                                <th class="px-6 py-3 text-[10px] font-black text-slate-400 uppercase tracking-widest w-16 text-center">Select</th>
+                                <th class="px-6 py-3 text-[10px] font-black text-slate-400 uppercase tracking-widest">Fee Description</th>
+                            </tr>
+                        </thead>
+                        <tbody id="feeTableBody" class="divide-y divide-slate-50"></tbody>
+                    </table>
+                </div>
+
+                <div class="flex justify-center" id="feePaginationContainer">
+                    <ul class="flex items-center gap-1" id="feePagination"></ul>
+                </div>
             </div>
 
-            <div class="modal-footer">
-                <button class="btn btn-secondary" data-bs-dismiss="modal">Done</button>
+            <div class="modal-footer bg-slate-50 p-6 border-none">
+                <button class="btn-primary w-full py-3 shadow-lg shadow-indigo-100 uppercase tracking-widest font-black text-xs" data-bs-dismiss="modal">
+                    Complete Configuration
+                </button>
             </div>
         </div>
     </div>
 </div>
 
-
 @section Scripts {
-
     <script src="~/js/LoanApplicationCreate.js"></script>
     <script>
         let selectedFees = {};
 
         function loadFees(page = 1, search = '') {
-            $.get(`/api/v1/fees?page=${page}&size=10&search=${encodeURIComponent(search)}`, function (data) {
+            $.get(`/api/v1/fees?page=${page}&size=5&search=${encodeURIComponent(search)}`, function (data) {
                 let body = $('#feeTableBody');
                 body.empty();
 
                 $.each(data.items, function (i, fee) {
                     const checked = selectedFees[fee.id] ? 'checked' : '';
-                    const row = `<tr>
-                                    <td><input type="checkbox" class="fee-checkbox" data-id="${fee.id}" data-name="${fee.name}" ${checked}></td>
-                                    <td>${fee.name}</td>
-                                </tr>`;
+                    const row = `
+                        <tr class="hover:bg-slate-50 transition-colors group cursor-pointer" onclick="toggleFeeRow('${fee.id}', '${fee.name.replace(/'/g, "\\'")}')">
+                            <td class="px-6 py-4">
+                                <div class="relative flex items-center justify-center">
+                                    <input type="checkbox" class="fee-checkbox h-5 w-5 rounded-md border-slate-300 text-indigo-600 focus:ring-indigo-500" 
+                                           data-id="${fee.id}" data-name="${fee.name}" ${checked} onclick="event.stopPropagation()">
+                                </div>
+                            </td>
+                            <td class="px-6 py-4">
+                                <span class="text-sm font-bold text-slate-600 group-hover:text-indigo-600 transition-colors">${fee.name}</span>
+                            </td>
+                        </tr>`;
                     body.append(row);
                 });
 
                 // Render pagination
                 let pag = $('#feePagination');
                 pag.empty();
-                for (let i = 1; i <= data.totalPages; i++) {
-                    let li = $(`<li class="page-item ${i === data.pageNumber ? 'active' : ''}">
-                                    <a class="page-link" href="#">${i}</a>
-                                </li>`);
-                    li.find('a').click(function (e) {
-                        e.preventDefault();
-                        loadFees(i, $('#feeSearchInput').val());
-                    });
-                    pag.append(li);
+                if(data.totalPages > 1) {
+                    for (let i = 1; i <= data.totalPages; i++) {
+                        let activeClass = i === data.pageNumber ? 'bg-indigo-600 text-white shadow-md' : 'bg-white text-slate-600 border border-slate-200 hover:bg-slate-50';
+                        let li = $(`
+                            <li>
+                                <button type="button" class="h-8 w-8 rounded-lg text-[10px] font-black tracking-tight transition-all ${activeClass}">${i}</button>
+                            </li>`);
+                        li.find('button').click(function (e) {
+                            e.preventDefault();
+                            loadFees(i, $('#feeSearchInput').val());
+                        });
+                        pag.append(li);
+                    }
                 }
             });
         }
 
+        function toggleFeeRow(id, name) {
+            const checkbox = $(`.fee-checkbox[data-id='${id}']`);
+            checkbox.prop('checked', !checkbox.prop('checked')).trigger('change');
+        }
+
         function updateSelectedFeeDisplay() {
             let list = $('#SelectedFeeList');
+            let placeholder = $('#NoFeesPlaceholder');
             list.empty();
 
             const ids = Object.keys(selectedFees);
             $('#SelectedFeeIds').val(ids.join(';'));
 
-            $.each(selectedFees, function (id, name) {
-                list.append(`
-                                <li class="list-group-item d-flex justify-content-between align-items-center">
-                                    ${name}
-                                    <button type="button" class="btn btn-sm btn-outline-danger remove-fee" data-id="${id}">
-                                        <i class="bi bi-x"></i>
-                                    </button>
-                                </li>
-                            `);
-            });
+            if (ids.length === 0) {
+                placeholder.show();
+            } else {
+                placeholder.hide();
+                $.each(selectedFees, function (id, name) {
+                    list.append(`
+                        <div class="flex items-center justify-between p-3 bg-white border border-slate-100 rounded-xl shadow-sm hover:border-indigo-200 transition-colors animate-in zoom-in-95 duration-200">
+                            <div class="flex items-center gap-2 overflow-hidden">
+                                <div class="h-6 w-6 bg-slate-50 rounded-lg flex items-center justify-center shrink-0">
+                                    <i class="bi bi-tag text-[10px] font-black text-slate-400"></i>
+                                </div>
+                                <span class="text-xs font-bold text-slate-600 truncate">${name}</span>
+                            </div>
+                            <button type="button" class="h-6 w-6 flex items-center justify-center text-slate-300 hover:text-rose-500 transition-colors remove-fee" data-id="${id}">
+                                <i class="bi bi-x-circle-fill"></i>
+                            </button>
+                        </div>
+                    `);
+                });
+            }
         }
 
         $(document).ready(function () {
-            // Initial load
             loadFees();
 
-            // Search as you type
             $('#feeSearchInput').on('input', function () {
                 loadFees(1, $(this).val());
             });
 
-            // Checkbox handling
             $('#feeTableBody').on('change', '.fee-checkbox', function () {
                 const id = $(this).data('id');
                 const name = $(this).data('name');
@@ -318,12 +396,12 @@
                 updateSelectedFeeDisplay();
             });
 
-            // Remove button
             $('#SelectedFeeList').on('click', '.remove-fee', function () {
                 const id = $(this).data('id');
                 delete selectedFees[id];
                 updateSelectedFeeDisplay();
-                loadFees(1, $('#feeSearchInput').val());
+                // Refresh modal state if open
+                $('.fee-checkbox[data-id="' + id + '"]').prop('checked', false);
             });
         });
     </script>

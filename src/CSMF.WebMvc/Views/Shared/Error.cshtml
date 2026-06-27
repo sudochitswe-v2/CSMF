@@ -1,25 +1,58 @@
-﻿@model ErrorViewModel
+@model ErrorViewModel
 @{
-    ViewData["Title"] = "Error";
+    ViewData["Title"] = "System Fault";
 }
 
-<h1 class="text-danger">Error.</h1>
-<h2 class="text-danger">An error occurred while processing your request.</h2>
+<div class="max-w-2xl mx-auto py-20 px-6">
+    <div class="card bg-white shadow-2xl shadow-slate-200/50 rounded-[2.5rem] border border-slate-100 overflow-hidden">
+        <!-- Visual Advisory -->
+        <div class="p-12 text-center space-y-8">
+            <div class="inline-flex items-center justify-center h-24 w-24 bg-rose-50 text-rose-500 rounded-[2rem] shadow-xl shadow-rose-100 border border-rose-100 animate-pulse">
+                <i class="bi bi-shield-slash-fill text-4xl"></i>
+            </div>
+            
+            <div class="space-y-3">
+                <span class="inline-flex items-center px-4 py-1.5 rounded-full text-[10px] font-black uppercase tracking-[0.2em] bg-rose-50 text-rose-600 border border-rose-100">
+                    Operation Failure
+                </span>
+                <h1 class="text-3xl font-black text-slate-900 tracking-tight">Internal Protocol Breach</h1>
+                <p class="text-xs font-bold text-slate-400 uppercase tracking-widest max-w-sm mx-auto leading-relaxed">
+                    The platform encountered an unexpected exception while executing the requested transaction.
+                </p>
+            </div>
 
-@if (Model.ShowRequestId)
-{
-    <p>
-        <strong>Request ID:</strong> <code>@Model.RequestId</code>
-    </p>
-}
+            @if (Model.ShowRequestId)
+            {
+                <div class="p-6 bg-slate-50 rounded-2xl border border-slate-100 group transition-all hover:bg-slate-100 cursor-default">
+                    <p class="text-[10px] font-black text-slate-300 uppercase tracking-widest mb-1">Telemetry Hash</p>
+                    <code class="text-xs font-black text-slate-900 font-mono tracking-tighter">@Model.RequestId</code>
+                </div>
+            }
+        </div>
 
-<h3>Development Mode</h3>
-<p>
-    Swapping to <strong>Development</strong> environment will display more detailed information about the error that occurred.
-</p>
-<p>
-    <strong>The Development environment shouldn't be enabled for deployed applications.</strong>
-    It can result in displaying sensitive information from exceptions to end users.
-    For local debugging, enable the <strong>Development</strong> environment by setting the <strong>ASPNETCORE_ENVIRONMENT</strong> environment variable to <strong>Development</strong>
-    and restarting the app.
-</p>
+        <!-- Tactical Actions -->
+        <div class="p-8 bg-slate-50/50 border-t border-slate-50 flex flex-col sm:flex-row gap-4">
+            <a href="javascript:history.back()" class="flex-1 h-14 bg-white border border-slate-200 rounded-2xl flex items-center justify-center gap-3 text-[11px] font-black uppercase tracking-widest text-slate-500 hover:text-indigo-600 hover:border-indigo-100 transition-all shadow-sm">
+                <i class="bi bi-arrow-left"></i>
+                <span>Recover Position</span>
+            </a>
+            <a asp-controller="Home" asp-action="Index" class="flex-1 h-14 bg-slate-900 text-white rounded-2xl flex items-center justify-center gap-3 text-[11px] font-black uppercase tracking-widest shadow-xl shadow-slate-200 hover:bg-slate-800 transition-all">
+                <i class="bi bi-house-door-fill"></i>
+                <span>Sector Home</span>
+            </a>
+        </div>
+    </div>
+
+    <!-- Administrative Guidance -->
+    <div class="mt-8 p-6 bg-indigo-900/5 rounded-3xl border border-indigo-100/50">
+        <div class="flex gap-4">
+            <i class="bi bi-info-circle-fill text-indigo-500/50 text-xl"></i>
+            <div>
+                <p class="text-[10px] font-black text-indigo-900 uppercase tracking-widest mb-1">Administrative Advisory</p>
+                <p class="text-[10px] font-bold text-indigo-500 leading-relaxed uppercase">
+                    If this fault persists during standard operational tasks, please synchronize with the infrastructure team and provide the telemetry hash for diagnostic analysis.
+                </p>
+            </div>
+        </div>
+    </div>
+</div>

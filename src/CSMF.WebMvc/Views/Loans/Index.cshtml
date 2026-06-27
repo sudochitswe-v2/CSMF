@@ -1,57 +1,133 @@
-﻿@model IEnumerable<LoanReadViewModel>
-
+@model IEnumerable<LoanReadViewModel>
 @{
     ViewData["Title"] = "Loan Products";
 }
 
-<div class="d-flex justify-content-between align-items-center mb-4">
-    <a asp-action="Create" class="btn btn-primary">
-        <i class="bi bi-box-seam-fill"></i> New
-    </a>
-</div>
+<div class="max-w-7xl mx-auto space-y-8">
+    <!-- Header -->
+    <div class="flex items-center justify-between">
+        <div>
+            <h1 class="text-3xl font-black text-slate-900 tracking-tight leading-none mb-2">Product Registry</h1>
+            <p class="text-xs font-black text-indigo-400 uppercase tracking-widest flex items-center">
+                <i class="bi bi-box-seam-fill mr-2"></i>
+                Define & Manage Digital Loan Assets
+            </p>
+        </div>
+        <a asp-action="Create" class="btn-primary flex items-center gap-2 px-6 shadow-xl shadow-indigo-100">
+            <i class="bi bi-plus-lg"></i>
+            <span>Deploy New Product</span>
+        </a>
+    </div>
 
-<div class="row g-3">
     @if (Model.Any())
     {
-        @foreach (var loan in Model)
-        {
-            <div class="col-md-6 col-lg-4">
-                <div class="card shadow-sm h-100">
-                    <div class="card-body">
-                        <h5 class="card-title">@loan.ProductTitle</h5>
-                        <ul class="list-unstyled mb-0">
-                            <li><strong>Min - Max:</strong> @loan.MinPrincipalAmount.ToString("N0") - @(loan.MaxPrincipalAmount == null ? "" : loan.MaxPrincipalAmount?.ToString("N0"))</li>
-                            <li><strong>Duration:</strong> @loan.MinDurationValue @(loan.MaxDurationValue != null ? $" - {loan.MaxDurationValue}" : "") @loan.DurationPeriod</li>
-                            <li><strong>Interest:</strong> @loan.InterestMethod</li>
-                            <li><strong>Interest Cycle:</strong> @loan.InterestCycle</li>
-                            <li><strong>Interest Rate:</strong> @loan.InterestRate%</li>
-                            <li><strong>Repayment Cycle:</strong> @loan.RepaymentCycle</li>
-                        </ul>
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+            @foreach (var loan in Model)
+            {
+                <div class="card group hover:scale-[1.02] transition-all duration-300 p-0 overflow-hidden bg-white border border-slate-100 flex flex-col">
+                    <!-- Card Top: Product Identity -->
+                    <div class="p-8 bg-slate-900 text-white relative flex-grow">
+                        <div class="absolute top-0 right-0 p-8 opacity-10 group-hover:scale-125 group-hover:opacity-20 transition-all duration-700">
+                            <i class="bi bi-safe2 text-6xl"></i>
+                        </div>
+                        <div class="relative z-10">
+                            <span class="text-[8px] font-black uppercase tracking-[0.3em] text-indigo-400 mb-2 block">Protocol Asset</span>
+                            <h3 class="text-xl font-black tracking-tight leading-tight mb-4">@loan.ProductTitle</h3>
+                            
+                            <div class="flex items-center gap-4">
+                                <div class="bg-indigo-500/20 px-3 py-1 rounded-full border border-indigo-500/30">
+                                    <span class="text-[10px] font-black text-indigo-200 uppercase tracking-widest">IR: @loan.InterestRate%</span>
+                                </div>
+                                <div class="bg-emerald-500/20 px-3 py-1 rounded-full border border-emerald-500/30">
+                                    <span class="text-[10px] font-black text-emerald-200 uppercase tracking-widest">@loan.RepaymentCycle</span>
+                                </div>
+                            </div>
+                        </div>
                     </div>
-                    <div class="card-footer d-flex justify-content-between align-items-center">
-                        <div>
-                            @* <a asp-action="Detail" asp-route-id="@loan.Id" class="btn btn-sm btn-outline-success me-2">
-                                    <i class="bi bi-eye"></i>
-                                </a> *@
-                            <a asp-action="Edit" asp-route-id="@loan.Id" class="btn btn-sm btn-outline-primary me-2">
+
+                    <!-- Card Body: Financial Parameters -->
+                    <div class="p-8 space-y-6 bg-white">
+                        <div class="grid grid-cols-2 gap-6">
+                            <div>
+                                <p class="text-[9px] font-black text-slate-400 uppercase tracking-widest mb-1">Principal Range</p>
+                                <p class="text-xs font-black text-slate-900 tabular-nums">
+                                    @loan.MinPrincipalAmount.ToString("N0") <span class="text-[8px] opacity-30">TO</span> @(loan.MaxPrincipalAmount?.ToString("N0") ?? "MAX")
+                                </p>
+                            </div>
+                            <div>
+                                <p class="text-[9px] font-black text-slate-400 uppercase tracking-widest mb-1">Maturity Window</p>
+                                <p class="text-xs font-black text-slate-900">
+                                    @loan.MinDurationValue@((loan.MaxDurationValue != null ? $"-{loan.MaxDurationValue}" : "")) <span class="text-[8px] font-bold text-indigo-400">@loan.DurationPeriod</span>
+                                </p>
+                            </div>
+                        </div>
+
+                        <div class="pt-6 border-t border-slate-100 space-y-3">
+                            <div class="flex justify-between items-center">
+                                <span class="text-[9px] font-black text-slate-400 uppercase tracking-widest">Interest Protocol</span>
+                                <span class="text-[10px] font-bold text-slate-700">@loan.InterestMethod</span>
+                            </div>
+                            <div class="flex justify-between items-center">
+                                <span class="text-[9px] font-black text-slate-400 uppercase tracking-widest">Accrual Cycle</span>
+                                <span class="text-[10px] font-bold text-slate-700">@loan.InterestCycle</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Card Footer: Actions -->
+                    <div class="p-4 bg-slate-50 border-t border-slate-100 flex items-center justify-between">
+                        <div class="flex gap-2">
+                            <a asp-action="Edit" asp-route-id="@loan.Id" 
+                               class="h-9 w-9 rounded-xl flex items-center justify-center bg-white text-slate-400 border border-slate-200 hover:text-indigo-600 hover:border-indigo-600 transition-all shadow-sm">
                                 <i class="bi bi-pencil-square"></i>
                             </a>
                         </div>
-                        <form id="delete-form-@loan.Id" asp-action="Delete" asp-route-id="@loan.Id" method="post" class="d-inline">
-                            <button type="button" class="btn btn-sm btn-outline-danger"
-                                    onclick="confirmDelete(@loan.Id,'@loan.ProductTitle')">
+                        <form id="delete-form-@loan.Id" asp-action="Delete" asp-route-id="@loan.Id" method="post" class="inline">
+                            <button type="button" @@click="confirmDelete(@loan.Id, '@loan.ProductTitle')"
+                                    class="h-9 px-4 rounded-xl flex items-center gap-2 bg-white text-rose-400 border border-slate-200 hover:text-rose-600 hover:border-rose-600 transition-all shadow-sm">
                                 <i class="bi bi-trash"></i>
+                                <span class="text-[9px] font-black uppercase tracking-widest">Destroy</span>
                             </button>
                         </form>
                     </div>
                 </div>
-            </div>
-        }
+            }
+        </div>
     }
     else
     {
-        <div class="alert alert-info mt-3 mb-0 text-center">
-            <strong>No data available.</strong>
+        <div class="card p-20 flex flex-col items-center justify-center text-center bg-slate-50/50 border-dashed border-2 border-slate-200">
+            <div class="h-20 w-20 bg-white shadow-xl shadow-slate-200/50 rounded-3xl flex items-center justify-center text-slate-300 mb-6">
+                <i class="bi bi-box-seam text-4xl"></i>
+            </div>
+            <h3 class="text-xl font-black text-slate-900 mb-2">Empty Product Catalog</h3>
+            <p class="max-w-xs text-[10px] font-bold text-slate-400 uppercase tracking-widest leading-relaxed">
+                No active loan products have been defined in the protocol. Initiate a new product definition to begin.
+            </p>
         </div>
     }
 </div>
+
+@section Scripts {
+    <script>
+        function confirmDelete(id, title) {
+            Notiflix.Confirm.init({
+                titleColor: "#e11d48",
+                okButtonBackground: '#e11d48',
+                cancelButtonBackground: '#64748b',
+                width: '320px',
+                borderRadius: '24px',
+                fontFamily: 'Inter',
+            });
+            Notiflix.Confirm.show(
+                'Product Decommission',
+                `Are you certain you want to destroy the '${title}' product protocol? This action cannot be reversed within the digital ledger.`,
+                'Confirm Destruction',
+                'Abort',
+                function okCb() {
+                    document.getElementById('delete-form-' + id).submit();
+                }
+            );
+        }
+    </script>
+}

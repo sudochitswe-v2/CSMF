@@ -1,119 +1,188 @@
-﻿@model GrantorCreateViewModel
+@model GrantorCreateViewModel
 @{
-    ViewData["Title"] = "Add Grantor";
+    ViewData["Title"] = "Establish Guarantor Link";
 }
 
-<div class="container mt-4">
-    <div class="row g-4">
+<div class="max-w-6xl mx-auto space-y-8">
+    <!-- Header -->
+    <div class="flex items-center justify-between">
+        <div>
+            <h1 class="text-3xl font-black text-slate-900 tracking-tight leading-none mb-2">Establish Guarantor</h1>
+            <p class="text-xs font-black text-indigo-500 uppercase tracking-widest flex items-center">
+                <i class="bi bi-person-check mr-2"></i>
+                Link Supplementary Financial Security to Inbound Application
+            </p>
+        </div>
+        <a asp-controller="Customers" asp-action="Detail" asp-route-id="@Model.CustomerId" 
+           class="h-10 px-4 rounded-xl border border-slate-200 text-slate-400 hover:text-indigo-600 hover:border-indigo-600 transition-all shadow-sm flex items-center gap-2 group bg-white">
+            <i class="bi bi-arrow-left group-hover:-translate-x-1 transition-transform"></i>
+            <span class="text-[10px] font-black uppercase tracking-widest">Customer Profile</span>
+        </a>
+    </div>
 
-        <!-- Left Column: Customer Info -->
-        <div class="col-md-6">
-            <div class="card bg-light shadow-sm h-100">
-                <div class="card-body">
-                    <h5 class="card-title mb-3">For Customer</h5>
-                    <ul class="list-group list-group-flush">
-                        <li class="list-group-item d-flex justify-content-between">
-                            <strong>Name:</strong>
-                            <span>@Model.Customer.FirstName @Model.Customer.LastName</span>
-                        </li>
-                        <li class="list-group-item d-flex justify-content-between">
-                            <strong>ID Number:</strong>
-                            <span>@Model.Customer.IdentificationNumber</span>
-                        </li>
-                        <li class="list-group-item d-flex justify-content-between">
-                            <strong>Email:</strong>
-                            <span>@Model.Customer.Email</span>
-                        </li>
-                        <li class="list-group-item d-flex justify-content-between">
-                            <strong>Phone:</strong>
-                            <span>@Model.Customer.Phone</span>
-                        </li>
-                        <li class="list-group-item d-flex justify-content-between">
-                            <strong>Branch:</strong>
-                            <span>@Model.Customer.Branch?.Name</span>
-                        </li>
-                    </ul>
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
+        <!-- Left: Obligor Panel -->
+        <div class="lg:col-span-5 space-y-6">
+            <div class="card p-8 bg-slate-900 text-white shadow-2xl shadow-slate-200 rounded-3xl overflow-hidden relative">
+                <div class="absolute top-0 right-0 p-12 opacity-5 pointer-events-none">
+                    <i class="bi bi-person-badge text-[120px]"></i>
+                </div>
+                
+                <div class="relative space-y-8">
+                    <div class="flex items-center gap-4">
+                        <div class="h-14 w-14 bg-white/10 rounded-2xl flex items-center justify-center text-2xl backdrop-blur-sm shadow-xl">
+                            <i class="bi bi-person-bounding-box"></i>
+                        </div>
+                        <div>
+                            <h2 class="text-lg font-black tracking-tight">Primary Obligor</h2>
+                            <p class="text-[10px] font-bold text-slate-400 uppercase tracking-widest">Target for Guarantee</p>
+                        </div>
+                    </div>
+
+                    <div class="space-y-4">
+                        <div class="p-5 bg-white/5 rounded-2xl border border-white/10">
+                            <p class="text-[9px] font-black text-slate-500 uppercase tracking-widest mb-1">Entity Name</p>
+                            <p class="text-sm font-black tracking-tight">@Model.Customer.FirstName @Model.Customer.LastName</p>
+                        </div>
+
+                        <div class="grid grid-cols-2 gap-4">
+                            <div class="p-5 bg-white/5 rounded-2xl border border-white/10">
+                                <p class="text-[9px] font-black text-slate-500 uppercase tracking-widest mb-1">Registry ID</p>
+                                <p class="text-xs font-bold font-mono tracking-tight">@Model.Customer.IdentificationNumber</p>
+                            </div>
+                            <div class="p-5 bg-white/5 rounded-2xl border border-white/10">
+                                <p class="text-[9px] font-black text-slate-500 uppercase tracking-widest mb-1">Assigned Node</p>
+                                <p class="text-xs font-bold tracking-tight">@Model.Customer.Branch?.Name</p>
+                            </div>
+                        </div>
+
+                        <div class="flex items-center gap-4 py-2 opacity-60">
+                            <div class="flex items-center gap-2 text-[10px] font-bold">
+                                <i class="bi bi-envelope"></i>
+                                <span>@Model.Customer.Email</span>
+                            </div>
+                            <div class="h-1 w-1 bg-white/30 rounded-full"></div>
+                            <div class="flex items-center gap-2 text-[10px] font-bold">
+                                <i class="bi bi-telephone"></i>
+                                <span>@Model.Customer.Phone</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="p-6 bg-indigo-50 rounded-3xl border border-dashed border-indigo-200">
+                <div class="flex gap-4">
+                    <div class="shrink-0 text-indigo-300">
+                        <i class="bi bi-shield-lock-fill text-xl"></i>
+                    </div>
+                    <div>
+                        <h4 class="text-xs font-black text-indigo-700 uppercase tracking-tight mb-2">Guarantee Protocol</h4>
+                        <p class="text-[10px] font-bold text-indigo-400 leading-relaxed uppercase">
+                            Establishing a guarantor creates a secondary liability layer. Ensure all identity documentation is verified and the guarantor acknowledges their legal obligations to the CSMF treasury.
+                        </p>
+                    </div>
                 </div>
             </div>
         </div>
 
-        <!-- Right Column: Document Form -->
-        <div class="col-md-6">
-            <div class="card shadow-sm h-100">
-                <div class="card-body">
+        <!-- Right: Registration Form -->
+        <div class="lg:col-span-7">
+            <form asp-action="Create" method="post" class="space-y-6">
+                <input type="hidden" asp-for="CustomerId" />
+
+                <div class="card p-8 bg-white shadow-xl shadow-slate-200/50 border border-slate-100 space-y-8">
+                    <div class="flex items-center gap-4">
+                        <div class="h-12 w-12 bg-slate-900 text-white rounded-2xl flex items-center justify-center text-xl shadow-lg shadow-slate-200">
+                            <i class="bi bi-person-plus-fill"></i>
+                        </div>
+                        <div>
+                            <h2 class="text-lg font-black text-slate-900 tracking-tight">Guarantor Profile</h2>
+                            <p class="text-[10px] font-bold text-slate-400 uppercase tracking-widest">Identity & Communication</p>
+                        </div>
+                    </div>
+
                     @if (!ViewData.ModelState.IsValid)
                     {
-                        <div class="alert alert-danger mb-4">
-                            <strong>Please fix the following errors:</strong>
-                            <ul>
+                        <div class="p-6 bg-rose-50 border border-rose-100 rounded-3xl animate-in fade-in slide-in-from-top-4 duration-500">
+                            <div class="flex items-center gap-3 mb-3 text-rose-600">
+                                <i class="bi bi-exclamation-octagon-fill text-xl"></i>
+                                <h3 class="text-xs font-black uppercase tracking-widest">Protocol Errors Detected</h3>
+                            </div>
+                            <ul class="space-y-1">
                                 @foreach (var error in ViewData.ModelState.Values.SelectMany(v => v.Errors))
                                 {
-                                    <li>@error.ErrorMessage</li>
+                                    <li class="text-[10px] font-bold text-rose-500 uppercase tracking-tight flex items-center">
+                                        <span class="h-1 w-1 bg-rose-400 rounded-full mr-2"></span>
+                                        @error.ErrorMessage
+                                    </li>
                                 }
                             </ul>
                         </div>
                     }
-                    @* <div asp-validation-summary="ModelOnly" class="alert alert-danger mb-4"></div> *@
 
-                    <form asp-action="Create" method="post">
-                        <input type="hidden" asp-for="CustomerId" />
-                        <div class="row g-4">
-                            <!-- First Name -->
-                            <div class="col-md-6">
-                                <label asp-for="FirstName" class="form-label"></label>
-                                <input asp-for="FirstName" class="form-control" />
-                                <span asp-validation-for="FirstName" class="text-danger"></span>
-                            </div>
-
-                            <!-- Last Name -->
-                            <div class="col-md-6">
-                                <label asp-for="LastName" class="form-label"></label>
-                                <input asp-for="LastName" class="form-control" />
-                                <span asp-validation-for="LastName" class="text-danger"></span>
-                            </div>
-
-                            <!-- Email -->
-                            <div class="col-md-6">
-                                <label asp-for="Email" class="form-label"></label>
-                                <input asp-for="Email" type="email" class="form-control" />
-                                <span asp-validation-for="Email" class="text-danger"></span>
-                            </div>
-
-                            <!-- Phone -->
-                            <div class="col-md-6">
-                                <label asp-for="Phone" class="form-label"></label>
-                                <input asp-for="Phone" class="form-control" />
-                                <span asp-validation-for="Phone" class="text-danger"></span>
-                            </div>
-
-                            <!-- ID Number -->
-                            <div class="col-md-6">
-                                <label asp-for="IdentificationNumber" class="form-label"></label>
-                                <input asp-for="IdentificationNumber" class="form-control" />
-                                <span asp-validation-for="IdentificationNumber" class="text-danger"></span>
-                            </div>
-
-                            <!-- Address -->
-                            <div class="col-md-12">
-                                <label asp-for="Address" class="form-label"></label>
-                                <textarea asp-for="Address" class="form-control" rows="3"></textarea>
-                                <span asp-validation-for="Address" class="text-danger"></span>
-                            </div>
-
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                        <div class="space-y-2">
+                            <label asp-for="FirstName" class="text-[10px] font-black text-slate-400 uppercase tracking-[0.2em] ml-1">Given Name</label>
+                            <input asp-for="FirstName" placeholder="Primary Identifer"
+                                   class="w-full px-6 py-4 bg-slate-50 border-none rounded-2xl text-sm font-bold text-slate-700 placeholder-slate-300 focus:ring-4 focus:ring-indigo-100/50 transition-all" />
+                            <span asp-validation-for="FirstName" class="text-[10px] font-bold text-rose-500 px-2"></span>
                         </div>
 
-                        <div class="d-grid gap-2 d-md-flex justify-content-between mt-4">
-                            <a asp-controller="Customers" asp-action="Detail" asp-route-id="@Model.CustomerId" class="btn btn-outline-secondary">
-                                <i class="bi bi-arrow-left"></i> Back to Customer
-                            </a>
-                            <button type="submit" class="btn btn-success">
-                                <i class="bi bi-save"></i> Save Changes
-                            </button>
+                        <div class="space-y-2">
+                            <label asp-for="LastName" class="text-[10px] font-black text-slate-400 uppercase tracking-[0.2em] ml-1">Family Surname</label>
+                            <input asp-for="LastName" placeholder="Legal Surname"
+                                   class="w-full px-6 py-4 bg-slate-50 border-none rounded-2xl text-sm font-bold text-slate-700 placeholder-slate-300 focus:ring-4 focus:ring-indigo-100/50 transition-all" />
+                            <span asp-validation-for="LastName" class="text-[10px] font-bold text-rose-500 px-2"></span>
                         </div>
 
-                    </form>
+                        <div class="space-y-2">
+                            <label asp-for="Email" class="text-[10px] font-black text-slate-400 uppercase tracking-[0.2em] ml-1">Digital Channel</label>
+                            <input asp-for="Email" type="email" placeholder="guarantor@identity.com"
+                                   class="w-full px-6 py-4 bg-slate-50 border-none rounded-2xl text-sm font-bold text-slate-700 placeholder-slate-300 focus:ring-4 focus:ring-indigo-100/50 transition-all" />
+                            <span asp-validation-for="Email" class="text-[10px] font-bold text-rose-500 px-2"></span>
+                        </div>
+
+                        <div class="space-y-2">
+                            <label asp-for="Phone" class="text-[10px] font-black text-slate-400 uppercase tracking-[0.2em] ml-1">Service Hotline</label>
+                            <input asp-for="Phone" type="tel" placeholder="+95 ..."
+                                   class="w-full px-6 py-4 bg-slate-50 border-none rounded-2xl text-sm font-bold text-slate-700 placeholder-slate-300 focus:ring-4 focus:ring-indigo-100/50 transition-all tabular-nums" />
+                            <span asp-validation-for="Phone" class="text-[10px] font-bold text-rose-500 px-2"></span>
+                        </div>
+
+                        <div class="md:col-span-2 space-y-2">
+                            <label asp-for="IdentificationNumber" class="text-[10px] font-black text-slate-400 uppercase tracking-[0.2em] ml-1">Government Registry ID</label>
+                            <input asp-for="IdentificationNumber" placeholder="NRC or Passport Number"
+                                   class="w-full px-6 py-4 bg-slate-50 border-none rounded-2xl text-sm font-bold text-slate-700 placeholder-slate-300 focus:ring-4 focus:ring-indigo-100/50 transition-all font-mono" />
+                            <span asp-validation-for="IdentificationNumber" class="text-[10px] font-bold text-rose-500 px-2"></span>
+                        </div>
+
+                        <div class="md:col-span-2 space-y-2">
+                            <label asp-for="Address" class="text-[10px] font-black text-slate-400 uppercase tracking-[0.2em] ml-1">Physical Registry Address</label>
+                            <textarea asp-for="Address" rows="3" placeholder="Specify full legal residence..."
+                                      class="w-full px-6 py-4 bg-slate-50 border-none rounded-3xl text-sm font-medium text-slate-700 placeholder-slate-300 focus:ring-4 focus:ring-indigo-100/50 transition-all resize-none"></textarea>
+                            <span asp-validation-for="Address" class="text-[10px] font-bold text-rose-500 px-2"></span>
+                        </div>
+                    </div>
                 </div>
-            </div>
+
+                <!-- Action Area -->
+                <div class="flex items-center justify-between pt-4">
+                    <a asp-controller="Customers" asp-action="Detail" asp-route-id="@Model.CustomerId" 
+                       class="h-14 px-8 rounded-2xl flex items-center gap-3 text-slate-400 font-black text-[11px] uppercase tracking-widest hover:text-slate-600 transition-all">
+                        <i class="bi bi-x-lg"></i>
+                        <span>Discard Changes</span>
+                    </a>
+                    <button type="submit" class="h-14 px-12 bg-emerald-600 hover:bg-emerald-700 text-white rounded-2xl font-black text-[11px] uppercase tracking-widest shadow-xl shadow-emerald-100 transition-all hover:-translate-y-1 active:scale-95 flex items-center gap-3">
+                        <i class="bi bi-check-circle-fill"></i>
+                        <span>Authorize Link</span>
+                    </button>
+                </div>
+            </form>
         </div>
     </div>
 </div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

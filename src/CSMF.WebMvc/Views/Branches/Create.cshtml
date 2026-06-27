@@ -1,62 +1,121 @@
-﻿@using CSMF.WebMvc.Models.Branches;
+@using CSMF.WebMvc.Models.Branches;
 @model BranchCreateViewModel
 @{
-    ViewData["Title"] = "Create Branch";
+    ViewData["Title"] = "Establish Branch";
 }
-<div class="container">
-    <div class="card shadow-sm w-100" style="max-width: 600px;">
-        <div class="card-body">
-            @if (!Html.ViewData.ModelState.IsValid)
-            {
-                @Html.ValidationSummary(true, "", new { @class = "alert alert-danger" })
-            }
-            <form asp-action="Create" method="post">
-                <div class="card shadow-sm mb-4">
-                    <div class="card-header bg-primary text-white">
-                        <h5 class="card-title mb-0">Branch Information</h5>
-                    </div>
-                    <div class="card-body">
-                        <div class="row g-3">
-                            <!-- Branch Name -->
-                            <div class="col-md-12">
-                                <label asp-for="Name" class="form-label"></label>
-                                <input asp-for="Name" class="form-control" />
-                                <span asp-validation-for="Name" class="text-danger"></span>
-                            </div>
 
-                            <!-- Email -->
-                            <div class="col-md-12">
-                                <label asp-for="Email" class="form-label"></label>
-                                <input asp-for="Email" type="email" class="form-control" />
-                                <span asp-validation-for="Email" class="text-danger"></span>
-                            </div>
-
-                            <!-- Phones -->
-                            <div class="col-md-12">
-                                <label asp-for="Phones" class="form-label"></label>
-                                <input asp-for="Phones" type="tel" class="form-control" />
-                                <span asp-validation-for="Phones" class="text-danger"></span>
-                            </div>
-
-                            <!-- Address -->
-                            <div class="col-md-12">
-                                <label asp-for="Address" class="form-label"></label>
-                                <input asp-for="Address" type="text" class="form-control" />
-                                <span asp-validation-for="Address" class="text-danger"></span>
-                            </div>
-
-                        </div>
-                    </div>
-                </div>
-                <div class="d-flex justify-content-between">
-                    <a asp-action="Index" class="btn btn-outline-secondary">
-                        <i class="bi bi-arrow-left"></i> Back to List
-                    </a>
-                    <button type="submit" class="btn btn-success">
-                        <i class="bi bi-save"></i> Save Changes
-                    </button>
-                </div>
-            </form>
+<div class="max-w-3xl mx-auto space-y-8">
+    <!-- Header -->
+    <div class="flex items-center justify-between">
+        <div>
+            <h1 class="text-3xl font-black text-slate-900 tracking-tight leading-none mb-2">Establish Branch</h1>
+            <p class="text-xs font-black text-emerald-500 uppercase tracking-widest flex items-center">
+                <i class="bi bi-plus-circle mr-2"></i>
+                Initialize New Operational Node in Network
+            </p>
         </div>
+        <a asp-action="Index" 
+           class="h-10 px-4 rounded-xl border border-slate-200 text-slate-400 hover:text-indigo-600 hover:border-indigo-600 transition-all shadow-sm flex items-center gap-2 group bg-white">
+            <i class="bi bi-arrow-left group-hover:-translate-x-1 transition-transform"></i>
+            <span class="text-[10px] font-black uppercase tracking-widest">Network Registry</span>
+        </a>
     </div>
+
+    @if (!Html.ViewData.ModelState.IsValid)
+    {
+        <div class="p-6 bg-rose-50 border border-rose-100 rounded-3xl animate-in fade-in slide-in-from-top-4 duration-500">
+            <div class="flex items-center gap-3 mb-3 text-rose-600">
+                <i class="bi bi-exclamation-octagon-fill text-xl"></i>
+                <h3 class="text-xs font-black uppercase tracking-widest">Protocol Errors Detected</h3>
+            </div>
+            @Html.ValidationSummary(true, "", new { @class = "text-[10px] font-bold text-rose-500 uppercase tracking-tight list-none p-0 m-0" })
+        </div>
+    }
+
+    <form asp-action="Create" method="post" class="space-y-8 pb-12">
+        <!-- Main Configuration Card -->
+        <div class="card p-8 bg-white shadow-xl shadow-slate-200/50 border border-slate-100 space-y-8">
+            <div class="flex items-center gap-4">
+                <div class="h-12 w-12 bg-slate-900 text-white rounded-2xl flex items-center justify-center text-xl shadow-lg shadow-slate-200">
+                    <i class="bi bi-building-fill"></i>
+                </div>
+                <div>
+                    <h2 class="text-lg font-black text-slate-900 tracking-tight">Site Configuration</h2>
+                    <p class="text-[10px] font-bold text-slate-400 uppercase tracking-widest">Operational Identity & Profile</p>
+                </div>
+            </div>
+
+            <div class="space-y-6">
+                <!-- Branch Identity -->
+                <div class="space-y-2">
+                    <label asp-for="Name" class="text-[10px] font-black text-slate-400 uppercase tracking-[0.2em] ml-1">Official Designation</label>
+                    <div class="relative group">
+                        <div class="absolute inset-y-0 left-0 pl-6 flex items-center pointer-events-none text-slate-300 group-focus-within:text-indigo-500 transition-colors">
+                            <i class="bi bi-info-circle"></i>
+                        </div>
+                        <input asp-for="Name" placeholder="e.g. Mandalay Regional Hub"
+                               class="w-full pl-14 pr-6 py-4 bg-slate-50 border-none rounded-2xl text-sm font-bold text-slate-700 placeholder-slate-300 focus:ring-4 focus:ring-indigo-100/50 transition-all" />
+                    </div>
+                    <span asp-validation-for="Name" class="text-[10px] font-bold text-rose-500 px-2"></span>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <!-- Communication Section -->
+                    <div class="space-y-2">
+                        <label asp-for="Email" class="text-[10px] font-black text-slate-400 uppercase tracking-[0.2em] ml-1">Digital Channel</label>
+                        <div class="relative group">
+                            <div class="absolute inset-y-0 left-0 pl-6 flex items-center pointer-events-none text-slate-300 group-focus-within:text-indigo-500 transition-colors">
+                                <i class="bi bi-envelope"></i>
+                            </div>
+                            <input asp-for="Email" type="email" placeholder="branch@csmf.com"
+                                   class="w-full pl-14 pr-6 py-4 bg-slate-50 border-none rounded-2xl text-sm font-bold text-slate-700 placeholder-slate-300 focus:ring-4 focus:ring-indigo-100/50 transition-all" />
+                        </div>
+                        <span asp-validation-for="Email" class="text-[10px] font-bold text-rose-500 px-2"></span>
+                    </div>
+
+                    <div class="space-y-2">
+                        <label asp-for="Phones" class="text-[10px] font-black text-slate-400 uppercase tracking-[0.2em] ml-1">Service Hotline</label>
+                        <div class="relative group">
+                            <div class="absolute inset-y-0 left-0 pl-6 flex items-center pointer-events-none text-slate-300 group-focus-within:text-indigo-500 transition-colors">
+                                <i class="bi bi-telephone"></i>
+                            </div>
+                            <input asp-for="Phones" type="tel" placeholder="+95 ..."
+                                   class="w-full pl-14 pr-6 py-4 bg-slate-50 border-none rounded-2xl text-sm font-bold text-slate-700 placeholder-slate-300 focus:ring-4 focus:ring-indigo-100/50 transition-all tabular-nums" />
+                        </div>
+                        <span asp-validation-for="Phones" class="text-[10px] font-bold text-rose-500 px-2"></span>
+                    </div>
+                </div>
+
+                <!-- Registry Section -->
+                <div class="space-y-2">
+                    <label asp-for="Address" class="text-[10px] font-black text-slate-400 uppercase tracking-[0.2em] ml-1">Physical Registry Location</label>
+                    <div class="relative group">
+                        <div class="absolute top-4 left-6 pointer-events-none text-slate-300 group-focus-within:text-indigo-500 transition-colors">
+                            <i class="bi bi-geo-alt"></i>
+                        </div>
+                        <textarea asp-for="Address" rows="3" placeholder="Specify full regional address..."
+                                  class="w-full pl-14 pr-6 py-4 bg-slate-50 border-none rounded-3xl text-sm font-bold text-slate-700 placeholder-slate-300 focus:ring-4 focus:ring-indigo-100/50 transition-all resize-none"></textarea>
+                    </div>
+                    <span asp-validation-for="Address" class="text-[10px] font-bold text-rose-500 px-2"></span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Action Area -->
+        <div class="flex items-center justify-between pt-8 border-t border-slate-100">
+            <a asp-action="Index" 
+               class="h-14 px-8 rounded-2xl flex items-center gap-3 text-slate-400 font-black text-[11px] uppercase tracking-widest hover:text-slate-600 transition-all">
+                <i class="bi bi-x-lg"></i>
+                <span>Discard Changes</span>
+            </a>
+            <button type="submit" class="h-14 px-12 bg-indigo-600 hover:bg-indigo-700 text-white rounded-2xl font-black text-[11px] uppercase tracking-widest shadow-xl shadow-indigo-100 transition-all hover:-translate-y-1 active:scale-95 flex items-center gap-3">
+                <i class="bi bi-check-circle-fill"></i>
+                <span>Establish Node</span>
+            </button>
+        </div>
+    </form>
 </div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

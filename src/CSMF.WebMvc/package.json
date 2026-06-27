@@ -1,0 +1,19 @@
+{
+  "name": "csmf.webmvc",
+  "version": "1.0.0",
+  "main": "index.js",
+  "scripts": {
+    "build:css": "npx @tailwindcss/cli -i ./wwwroot/css/tailwind-source.css -o ./wwwroot/css/site.css",
+    "watch:css": "npx @tailwindcss/cli -i ./wwwroot/css/tailwind-source.css -o ./wwwroot/css/site.css --watch"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "description": "",
+  "devDependencies": {
+    "@tailwindcss/cli": "^4.2.1",
+    "autoprefixer": "^10.4.27",
+    "postcss": "^8.5.8",
+    "tailwindcss": "^4.2.1"
+  }
+}
